@@ -1,0 +1,64 @@
+# IEEPCNLink — entorno de demo completo.
+# Tres servicios: PostgreSQL 16, backend FastAPI, nginx que sirve el frontend
+# estático y hace proxy de /api/* y /api/ws/* hacia el backend.
+#
+# Ejecutar:
+#   docker compose up --build
+#   (en otra terminal, una vez sano)
+#   docker compose exec backend python -m app.seed
+#
+# Frontend en http://localhost:8080
+# API docs en http://localhost:8080/docs
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: ieepcn_db
+    environment:
+      POSTGRES_USER: ieepcn
+      POSTGRES_PASSWORD: ieepcn
+      POSTGRES_DB: ieepcnlink
+    volumes:
+      - ./Database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ieepcn -d ieepcnlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./Backend
+    container_name: ieepcn_backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ieepcn:ieepcn@db:5432/ieepcnlink
+      JWT_SECRET: ieepcnlink-demo-secret-rotar-en-produccion
+      JWT_TTL_HOURS: "12"
+      CSV_PATH: /data/icpbasededatos.csv
+    volumes:
+      - ./icpbasededatos.csv:/data/icpbasededatos.csv:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: ieepcn_web
+    depends_on:
+      - backend
+    volumes:
+      - ./Frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  pg_data:

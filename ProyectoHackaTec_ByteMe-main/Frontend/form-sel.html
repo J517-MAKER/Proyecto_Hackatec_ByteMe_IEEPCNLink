@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEEPCNLink — Reporte de lapso (SEL)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8B3A62" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .report-page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+    .report-page__back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .82rem;
+      color: var(--text-2);
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+    .report-page__back:hover { color: var(--brand); }
+    .report-page__back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .report-page h1 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.7rem;
+      letter-spacing: -.02em;
+      margin-bottom: 4px;
+    }
+    .report-page p.lead {
+      color: var(--text-2);
+      font-size: .92rem;
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field > label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .field > label .req { color: var(--err); font-weight: 700; }
+    .field > label small { display: block; font-weight: 400; color: var(--text-3); font-size: .72rem; margin-top: 2px; }
+
+    .field input[type="text"],
+    .field input[type="time"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--brd);
+      border-radius: var(--r-sm);
+      font-family: inherit;
+      font-size: .9rem;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field textarea { resize: vertical; min-height: 96px; max-height: 220px; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-s);
+    }
+
+    .field--conditional {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--warn);
+      background: var(--warn-s);
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    }
+    .field--conditional.is-visible { display: block; }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .form-actions .btn-primary,
+    .form-actions .btn-secondary {
+      flex: 1;
+      margin: 0;
+    }
+
+    .success {
+      display: none;
+      padding: 14px 16px;
+      background: var(--ok-s);
+      border: 1px solid var(--ok-b);
+      border-left: 3px solid var(--ok);
+      border-radius: var(--r-sm);
+      color: var(--ok);
+      font-size: .88rem;
+      margin-bottom: 18px;
+    }
+    .success.is-visible { display: block; }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .report-page { padding: 20px 16px 64px; }
+      .report-page h1 { font-size: 1.4rem; }
+      .report-page p.lead { font-size: .88rem; margin-bottom: 22px; }
+      .field { margin-bottom: 16px; }
+      .field input[type="text"],
+      .field input[type="time"],
+      .field input[type="number"],
+      .field select,
+      .field textarea {
+        font-size: 16px;       /* evita zoom de iOS al enfocar */
+        padding: 12px 13px;
+      }
+      .form-actions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(to top, var(--bg) 60%, transparent);
+        padding-top: 14px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .form-actions .btn-primary,
+      .form-actions .btn-secondary {
+        width: 100%;
+        padding: 14px;
+        font-size: .92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-x"    viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></symbol>
+</svg>
+
+<div class="report-page">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px;">
+    <a class="report-page__back" href="SEL.html" style="margin-bottom:0;">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver al panel
+    </a>
+    <button class="topbar-help" id="helpBtn" type="button" title="Ayuda" aria-label="Ayuda">
+      <svg><use href="#i-help"/></svg>
+    </button>
+  </div>
+
+  <h1>Reporte de lapso operativo</h1>
+  <p class="lead">
+    Captura tu reporte de inspección de casilla en el lapso indicado por tu
+    Coordinación Central. Los datos se envían a Supervisión Central y
+    quedan registrados con tu folio SEL.
+  </p>
+
+  <div class="success" id="okMsg">Reporte registrado correctamente. Folio: <strong id="okFolio"></strong></div>
+
+  <form id="formReporte" novalidate>
+
+    <div class="field">
+      <label for="seccion">Sección de la casilla inspeccionada <span class="req">*</span>
+        <small>Número de sección electoral, ej. 357</small>
+      </label>
+      <input type="number" id="seccion" min="1" max="9999" required placeholder="0000" />
+    </div>
+
+    <div class="field">
+      <label for="lapso">Lapso reportado <span class="req">*</span>
+        <small>Periodo de 3 horas indicado por tu coordinación</small>
+      </label>
+      <select id="lapso" required>
+        <option value="">Selecciona…</option>
+        <option value="07-10">07:00 – 10:00 (instalación)</option>
+        <option value="10-13">10:00 – 13:00</option>
+        <option value="13-16">13:00 – 16:00</option>
+        <option value="16-18">16:00 – 18:00 (cierre)</option>
+        <option value="18-21">18:00 – 21:00 (escrutinio)</option>
+        <option value="21-00">21:00 – 00:00 (traslado)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="horaLlegada">Hora real de tu inspección <span class="req">*</span></label>
+      <input type="time" id="horaLlegada" required />
+    </div>
+
+    <div class="field">
+      <label for="percances">¿Hubo percances con el material electoral? <span class="req">*</span></label>
+      <select id="percances" required>
+        <option value="">Selecciona…</option>
+        <option value="no">No, todo en orden</option>
+        <option value="si">Sí, hubo percances</option>
+      </select>
+      <div class="field--conditional" id="percancesDetalle">
+        <label for="descripcionPercance">Describe el percance
+          <small>Detalla qué sucedió, qué material y su estado actual</small>
+        </label>
+        <textarea id="descripcionPercance" placeholder="Ej. urna con sello roto al recibirla; se levantó acta..."></textarea>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="personas">Personas presentes en la casilla al momento <span class="req">*</span>
+        <small>Incluye funcionariado, representantes de partido y observadores</small>
+      </label>
+      <input type="number" id="personas" min="0" max="200" required placeholder="0" />
+    </div>
+
+    <div class="field">
+      <label for="colaboradores">Nombres del funcionariado en función <span class="req">*</span>
+        <small>Separados por coma o en líneas distintas</small>
+      </label>
+      <textarea id="colaboradores" required placeholder="Ej. Presidenta: María Elena Treviño Salazar..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="observaciones">Observaciones generales
+        <small>Opcional · Cualquier dato relevante para la Coordinación Central</small>
+      </label>
+      <textarea id="observaciones" placeholder="Ej. fila estable, ambiente tranquilo..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" onclick="window.location.href='SEL.html'">Cancelar</button>
+      <button type="submit" class="btn-primary" id="submitReporte">Guardar reporte</button>
+    </div>
+  </form>
+</div>
+
+<script src="js/api.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/app.js" defer></script>
+<script defer>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Mostrar detalle de percances solo si "Sí"
+    const percSelect = document.getElementById('percances');
+    const percDet    = document.getElementById('percancesDetalle');
+    percSelect.addEventListener('change', () => {
+      percDet.classList.toggle('is-visible', percSelect.value === 'si');
+    });
+
+    // Submit del formulario
+    document.getElementById('formReporte').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitReporte');
+      btn.disabled = true; btn.textContent = 'Enviando…';
+
+      const payload = {
+        seccion: Number(document.getElementById('seccion').value),
+        lapso: document.getElementById('lapso').value,
+        hora_inspeccion: document.getElementById('horaLlegada').value,
+        percances: document.getElementById('percances').value,
+        descripcion_percance: document.getElementById('descripcionPercance').value || null,
+        personas_presentes: Number(document.getElementById('personas').value),
+        colaboradores: document.getElementById('colaboradores').value,
+        observaciones: document.getElementById('observaciones').value || null,
+      };
+
+      // El reporte de SEL se registra como una incidencia de baja prioridad
+      // categoría "REPORTE_LAPSO" para que quede trazabilidad sin saturar alertas.
+      try {
+        // 1) Resolvemos la casilla por sección para el casilla_id
+        const casillas = await window.api.get('/api/casillas?q=' + payload.seccion + '&size=5');
+        const c = (casillas || []).find(x => x.seccion === payload.seccion);
+        if (!c) throw new Error('No se encontró la sección ' + payload.seccion + ' entre tus casillas asignadas');
+
+        const texto = [
+          `Reporte de lapso ${payload.lapso}, inspección ${payload.hora_inspeccion}.`,
+          `Personas presentes: ${payload.personas_presentes}. Funcionariado: ${payload.colaboradores}.`,
+          payload.percances === 'si' ? `Percance: ${payload.descripcion_percance || 'sin detalle'}.` : 'Sin percances con el material.',
+          payload.observaciones ? `Observaciones: ${payload.observaciones}` : '',
+        ].filter(Boolean).join(' ');
+
+        const inc = await window.api.post('/api/incidencias', {
+          casilla_id: c.id,
+          texto,
+          categoria_sugerida: payload.percances === 'si' ? null : 'OTRO',
+        });
+
+        document.getElementById('okFolio').textContent = `R-${String(inc.id).padStart(5,'0')}`;
+        document.getElementById('okMsg').classList.add('is-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        e.target.reset();
+        percDet.classList.remove('is-visible');
+      } catch (err) {
+        const msg = 'No se pudo registrar el reporte: ' + (err.message || err);
+        if (window.toastMsg) window.toastMsg(msg, 'err'); else alert(msg);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Guardar reporte';
+      }
+    });
+  });
+</script>
+
+<!-- ====== Modal Ayuda ====== -->
+<div class="help-modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Ayuda" hidden>
+  <div class="help-modal__card">
+    <div class="help-modal__hd">
+      <div>
+        <div class="help-modal__eyebrow">Gu&iacute;a r&aacute;pida</div>
+        <h2>&iquest;C&oacute;mo se llena el reporte de lapso?</h2>
+      </div>
+      <button class="help-modal__close" id="helpCloseBtn" type="button" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="help-modal__body">
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-file"/></svg></div>
+        <div>
+          <h3>&iquest;Cu&aacute;ndo lo uso?</h3>
+          <p>Cada vez que tu Coordinaci&oacute;n Central te indique reportar la inspecci&oacute;n de una casilla en un lapso espec&iacute;fico del d&iacute;a (cada 3 horas durante la jornada). Es un reporte cualitativo de seguimiento, no sustituye una incidencia.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-list"/></svg></div>
+        <div>
+          <h3>Campos obligatorios</h3>
+          <p><strong>Secci&oacute;n</strong>: n&uacute;mero de la casilla inspeccionada. <strong>Lapso</strong>: periodo asignado (07-10, 10-13, etc.). <strong>Hora real</strong>: la hora exacta en que te presentaste. <strong>Percances</strong>: indica si hubo o no problemas con el material electoral.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic err"><svg><use href="#i-alert"/></svg></div>
+        <div>
+          <h3>Si hubo percances</h3>
+          <p>Selecciona "S&iacute;" y se desplegar&aacute; un campo adicional para describir el problema en detalle. Esto generar&aacute; autom&aacute;ticamente una incidencia clasificada en el panel Central para seguimiento.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-file"/></svg></div>
+        <div>
+          <h3>Despu&eacute;s de enviar</h3>
+          <p>Recibir&aacute;s un folio &uacute;nico de confirmaci&oacute;n (R-00123). El reporte queda registrado con tu folio SEL y disponible en el panel Central, en la secci&oacute;n "Reportes SEL".</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.getElementById('helpModal');
+    let _savedY = 0;
+    const lock = () => {
+      _savedY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${_savedY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    };
+    const unlock = () => {
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, _savedY);
+    };
+    const open  = () => { if (m) { m.hidden = false; lock(); } };
+    const close = () => { if (m && !m.hidden) { m.hidden = true; unlock(); } };
+    const btn = document.getElementById('helpBtn');
+    const x   = document.getElementById('helpCloseBtn');
+    if (btn) btn.addEventListener('click', open);
+    if (x)   x.addEventListener('click', close);
+    if (m) m.addEventListener('click', (e) => { if (e.target === m) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  });
+</script>
+</body>
+</html>

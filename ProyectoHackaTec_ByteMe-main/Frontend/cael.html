@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>IEEPCNLink — CAEL</title>
+<meta name="theme-color" content="#8B3A62"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="manifest" href="manifest.json"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/cael.css"/>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ═══════ SVG ICON DEFS (hidden) ═══════ -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 7V4h3"/><path d="M20 7V4h-3"/><path d="M4 17v3h3"/><path d="M20 17v3h-3"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+</svg>
+
+<!-- ═══════ HUB ═══════ -->
+<div class="v on" id="hub">
+  <div class="hub-hd" onclick="openSheet()">
+    <div class="hub-hd-left">
+      <div class="hub-logo"><svg><use href="#i-logo"/></svg></div>
+      <div class="hub-id"><h1 id="h_cas">Secci&oacute;n 357 B&aacute;sica&ensp;&#8250;</h1><span id="h_are">ARE D01Z02A031</span></div>
+    </div>
+    <div class="hub-hd-right">
+      <span class="clock" id="clk">--:--</span>
+      <div class="conn"><span class="conn-dot" id="cDot"></span><span id="cLbl">En l&iacute;nea</span></div>
+      <button class="hub-help" id="hubHelp" title="Ayuda" aria-label="Ayuda" onclick="event.stopPropagation();openHelp()">
+        <svg><use href="#i-help"/></svg>
+      </button>
+      <button class="hub-logout" id="hubLogout" title="Cerrar sesi&oacute;n" aria-label="Cerrar sesi&oacute;n" onclick="event.stopPropagation();cerrarSesion()">
+        <svg><use href="#i-out"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="phase"><span class="phase-name" id="pName">Votaci&oacute;n en curso</span><span class="phase-count" id="pCount">3 de 8</span></div>
+  <div class="prog-bar"><div class="prog-fill" id="pFill" style="width:37.5%"></div></div>
+
+  <div class="scroll">
+    <!-- Hero: "Tu siguiente paso" — acci&oacute;n principal contextual a la fase -->
+    <div class="hero-step" id="heroStep"></div>
+
+    <!-- Acciones de apoyo (Reportar, Llamar SEL) -->
+    <div class="sup-acts" id="supActs"></div>
+
+    <!-- Registro de la jornada (timeline secundario) -->
+    <div class="card tl-card">
+      <div class="card-hd">Registro de la jornada</div>
+      <div class="tl" id="tlWrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════ INSTALACION ═══════ -->
+<div class="v" id="instalacion">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Instalaci&oacute;n de casilla</div><span class="tb-sub">Etapa 1 de 8</span></div></div>
+  <div class="ctx" data-ctx="casilla"><div class="ctx-n"><span class="l">Secc</span><span class="n" data-cxn>&mdash;</span></div><div><strong data-cxs>&mdash;</strong><span data-cxu>&mdash;</span></div></div>
+  <div class="scroll">
+    <div class="lbl">¿Se instal&oacute; la casilla?</div>
+    <button class="choice yes" onclick="nav('instalacion_ok')">
+      <div class="ch-ic ok-i"><svg><use href="#i-check"/></svg></div>
+      <div><div class="ch-lbl">S&iacute;, se instal&oacute;</div><div class="ch-sub">Todo listo para recibir votantes</div></div>
+      <span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span>
+    </button>
+    <button class="choice no" onclick="nav('incidencia_1',{pre:'NO_INSTALACION',label:'Casilla no instalada',grave:false})">
+      <div class="ch-ic err-i"><svg><use href="#i-alert"/></svg></div>
+      <div><div class="ch-lbl">NO se pudo instalar</div><div class="ch-sub">Se generar&aacute; reporte de incidencia</div></div>
+      <span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════ INSTALACION CONFIRMAR ═══════ -->
+<div class="v" id="instalacion_ok">
+  <div class="tb"><button class="tb-back" onclick="nav('instalacion')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Confirmar instalaci&oacute;n</div><span class="tb-sub" data-cxs>&mdash;</span></div></div>
+  <div class="scroll">
+    <div class="field"><label>Hora de instalaci&oacute;n</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="lbl">Funcionariado presente</div>
+    <div class="chk-list" id="funcList"></div>
+    <div class="lbl">Evidencia</div>
+    <div class="photo-btn" id="ph_inst" onclick="takePhoto('ph_inst')"><svg><use href="#i-cam"/></svg><span>Tomar foto de la casilla (recomendado)</span></div>
+    <div class="field"><label>Observaciones <small>(opcional)</small></label><textarea rows="2" placeholder="Ej. lleg&oacute; con retraso..."></textarea></div>
+    <button class="btn-p" onclick="avanzarFase('INSTALADA','instalacion','Instalación registrada','Notificando al SEL y Jefatura CME...','hub')"><svg><use href="#i-check"/></svg>Confirmar instalaci&oacute;n</button>
+  </div>
+</div>
+
+<!-- ═══════ INICIO VOTACION ═══════ -->
+<div class="v" id="inicio_votacion">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Inicio de votaci&oacute;n</div><span class="tb-sub">Etapa 2 de 8</span></div></div>
+  <div class="ctx" data-ctx="casilla"><div class="ctx-n"><span class="l">Secc</span><span class="n" data-cxn>&mdash;</span></div><div><strong data-cxs>&mdash;</strong><span data-hora-paso="instalacion" data-hora-prefijo="Instalada a las ">&mdash;</span></div></div>
+  <div class="scroll">
+    <div class="info-b"><strong>Registra el momento oficial en que la casilla comenz&oacute; a recibir votos.</strong></div>
+    <div class="field"><label>Hora de inicio de votaci&oacute;n</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="field"><label>Observaciones <small>(opcional)</small></label><textarea rows="2" placeholder="Ej. inicio sin novedades..."></textarea></div>
+    <button class="btn-p" onclick="avanzarFase('VOTACION','inicio','Inicio de votación registrado','Estado: VOTACIÓN EN CURSO','hub')"><svg><use href="#i-check"/></svg>Confirmar inicio de votaci&oacute;n</button>
+  </div>
+</div>
+
+<!-- ═══════ REPORTE INTERMEDIO ═══════ -->
+<div class="v" id="reporte_avance">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Reporte de avance</div><span class="tb-sub">Opcional &middot; Durante votaci&oacute;n</span></div></div>
+  <div class="scroll">
+    <div class="info-b">Este reporte es <strong>opcional</strong>. &Uacute;salo si deseas informar al SEL sobre el avance de la jornada.</div>
+    <div class="lbl">Afluencia de votantes</div>
+    <div class="rad-list" id="rl_afluencia"></div>
+    <div class="field"><label>Observaciones <small>(opcional)</small></label><textarea rows="3" placeholder="Ej. filas largas, ambiente tranquilo..."></textarea></div>
+    <div class="photo-btn" id="ph_avance" onclick="takePhoto('ph_avance')"><svg><use href="#i-cam"/></svg><span>Foto (opcional)</span></div>
+    <button class="btn-p" onclick="doPost('Reporte enviado','Tu SEL fue notificado del avance.','hub')"><svg><use href="#i-arrow-r"/></svg>Enviar reporte</button>
+    <button class="btn-s" onclick="nav('hub')">Omitir por ahora</button>
+  </div>
+</div>
+
+<!-- ═══════ INCIDENCIA PASO 1 ═══════ -->
+<div class="v" id="incidencia_1">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Reportar problema</div><span class="tb-sub">Paso 1 de 3 — Tipo de incidencia</span></div></div>
+  <div class="scroll">
+    <div class="lbl">Problemas graves</div>
+    <div id="inc_graves"></div>
+    <div class="lbl" style="margin-top:6px">Otros problemas</div>
+    <div id="inc_otros"></div>
+  </div>
+</div>
+
+<!-- ═══════ INCIDENCIA PASO 2 ═══════ -->
+<div class="v" id="incidencia_2">
+  <div class="tb"><button class="tb-back" onclick="nav('incidencia_1')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title" id="inc2_title">Especificar</div><span class="tb-sub">Paso 2 de 3</span></div></div>
+  <div class="scroll">
+    <div id="inc2_badge"></div>
+    <div class="lbl" id="inc2_q">Especifica</div>
+    <div id="inc2_opts" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ═══════ INCIDENCIA PASO 3 ═══════ -->
+<div class="v" id="incidencia_3">
+  <div class="tb"><button class="tb-back" onclick="nav('incidencia_2')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Confirmar reporte</div><span class="tb-sub">Paso 3 de 3</span></div></div>
+  <div class="scroll">
+    <div id="inc3_badge"></div>
+    <div class="info-b" id="inc3_summary"></div>
+    <div class="field"><label>Hora del incidente</label><div class="field-row"><div class="field"><input type="time" id="inc_hora" data-now/></div></div></div>
+    <div class="field"><label>Descripci&oacute;n <small>(opcional pero recomendado)</small></label><textarea rows="3" placeholder="Describe con detalle lo que ocurre..."></textarea></div>
+    <div class="lbl">Evidencia</div>
+    <div class="photo-btn" id="ph_inc" onclick="takePhoto('ph_inc')"><svg><use href="#i-cam"/></svg><span>Foto del incidente (recomendado)</span></div>
+    <div class="info-b warn" id="inc3_notif"></div>
+    <button class="btn-p" id="inc3_btn" onclick="enviarIncidenciaReal()">Enviar reporte</button>
+  </div>
+</div>
+
+<!-- ═══════ CIERRE ═══════ -->
+<div class="v" id="cierre">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Cierre de votaci&oacute;n</div><span class="tb-sub">Etapa 3 de 8</span></div></div>
+  <div class="scroll">
+    <div class="info-b"><strong>Registra el cierre oficial de la votaci&oacute;n.</strong></div>
+    <div class="field"><label>Hora de cierre</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="lbl">Tipo de cierre</div>
+    <div class="rad-list" id="rl_cierre"></div>
+    <div class="field"><label>Personas formadas a las 18:00</label><input type="number" value="0" min="0"/></div>
+    <div class="field"><label>Observaciones <small>(opcional)</small></label><textarea rows="2"></textarea></div>
+    <button class="btn-p" onclick="avanzarFase('CIERRE','cierre','Cierre registrado','Pasando a escrutinio...','escrutinio')"><svg><use href="#i-check"/></svg>Confirmar cierre</button>
+  </div>
+</div>
+
+<!-- ═══════ ESCRUTINIO ═══════ -->
+<div class="v" id="escrutinio">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Escrutinio y c&oacute;mputo</div><span class="tb-sub">Etapa 4 de 8</span></div></div>
+  <div class="ctx" data-ctx="casilla"><div class="ctx-n"><span class="l">Secc</span><span class="n" data-cxn>&mdash;</span></div><div><strong data-cxs>&mdash;</strong><span data-hora-paso="cierre" data-hora-prefijo="Cerrada a las ">&mdash;</span></div></div>
+  <div class="scroll">
+    <div class="lbl">El conteo de votos</div>
+    <div class="time-act active" id="ta_ini"><div class="ta-info"><strong>Inici&oacute; a las</strong><span id="esc_ini_v">A&uacute;n no registrado</span></div><button class="btn-now brand" id="btn_esc_ini" onclick="escIni()">Iniciar ahora</button></div>
+    <div class="time-act" id="ta_fin"><div class="ta-info"><strong>Termin&oacute; a las</strong><span id="esc_fin_v">Despu&eacute;s de iniciar</span></div><button class="btn-now brand" id="btn_esc_fin" onclick="escFin()" disabled style="opacity:.4;cursor:not-allowed">Terminar ahora</button></div>
+    <div class="lbl">Problemas en el conteo</div>
+    <div class="rad-list" id="rl_esc_prob"></div>
+    <div class="photo-btn" id="ph_acta" onclick="takePhoto('ph_acta')"><svg><use href="#i-cam"/></svg><span>Foto del acta (opcional, &uacute;til para auditor&iacute;a)</span></div>
+    <button class="btn-p" id="btn_esc_done" onclick="avanzarFase('ESCRUTINIO','escrutinio','Escrutinio completado','Pasando a integración del paquete...','paquete_integracion')" disabled style="opacity:.4;cursor:not-allowed"><svg><use href="#i-check"/></svg>Termin&eacute; el escrutinio</button>
+  </div>
+</div>
+
+<!-- ═══════ PAQUETE INTEGRACION ═══════ -->
+<div class="v" id="paquete_integracion">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Integraci&oacute;n del paquete</div><span class="tb-sub">Etapa 5 de 8</span></div></div>
+  <div class="ctx" data-ctx="casilla"><div class="ctx-n"><span class="l">Secc</span><span class="n" data-cxn>&mdash;</span></div><div><strong data-cxs>&mdash;</strong><span data-hora-paso="escrutinio" data-hora-prefijo="Escrutinio terminado: ">&mdash;</span></div></div>
+  <div class="scroll">
+    <div class="info-b"><strong>Confirma que el paquete est&aacute; armado y sellado.</strong></div>
+    <div class="field"><label>Hora de integraci&oacute;n</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="lbl">Foto del paquete sellado</div>
+    <div class="photo-btn req" id="ph_sellado" onclick="takePhoto('ph_sellado')"><svg><use href="#i-cam"/></svg><span>Foto obligatoria del paquete sellado</span></div>
+    <div class="lbl">Estado del paquete</div>
+    <div class="rad-list" id="rl_estado_pkg"></div>
+    <div class="field"><label>Responsable que entrega (Presidente de Mesa)</label><input type="text" placeholder="Nombre completo..."/></div>
+    <button class="btn-p" onclick="avanzarFase('INTEGRACION','integracion','Generando QR...','Paquete integrado y sellado','paquete_qr')"><svg><use href="#i-box"/></svg>Integrar y generar QR</button>
+  </div>
+</div>
+
+<!-- ═══════ PAQUETE QR ═══════ -->
+<div class="v" id="paquete_qr">
+  <div class="tb"><button class="tb-back" onclick="nav('paquete_integracion')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Paquete listo</div><span class="tb-sub">Etapa 5 de 8</span></div></div>
+  <div class="scroll">
+    <div style="display:flex;align-items:center;gap:8px;padding:4px 0"><svg style="width:20px;height:20px;stroke:var(--ok);fill:none;stroke-width:2"><use href="#i-check"/></svg><span style="font-weight:700;color:var(--ok);font-size:.88rem;">Paquete integrado correctamente</span></div>
+    <div class="qr-wrap">
+      <div class="qr-img"></div>
+      <div class="qr-id" id="pkgFolio">&mdash;</div>
+      <div class="qr-acts">
+        <button class="btn-qr" onclick="copiarFolioPaquete()"><svg><use href="#i-copy"/></svg>Copiar ID</button>
+        <button class="btn-qr" onclick="descargarQR()"><svg><use href="#i-save"/></svg>Guardar</button>
+      </div>
+    </div>
+    <div class="lbl">Modalidad de traslado</div>
+    <button class="choice opt" onclick="nav('mecanismo_traslado',{quien:'A'})"><div class="ch-ic grey-i"><svg><use href="#i-user"/></svg></div><div><div class="ch-lbl">El Presidente lo lleva solo</div><div class="ch-sub">T&uacute; te quedas, &eacute;l traslada</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+    <button class="choice opt" onclick="nav('mecanismo_traslado',{quien:'B'})"><div class="ch-ic brand-i"><svg><use href="#i-user"/></svg></div><div><div class="ch-lbl">Yo (CAEL) lo voy a llevar</div><div class="ch-sub">T&uacute; tomas el paquete y lo trasladas</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+    <button class="choice opt" onclick="nav('mecanismo_traslado',{quien:'C'})"><div class="ch-ic brand-i"><svg><use href="#i-shield"/></svg></div><div><div class="ch-lbl">Acompa&ntilde;o al Presidente</div><div class="ch-sub">Ambos van al punto de entrega</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+  </div>
+</div>
+
+<!-- ═══════ MECANISMO TRASLADO ═══════ -->
+<div class="v" id="mecanismo_traslado">
+  <div class="tb"><button class="tb-back" onclick="nav('paquete_qr')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Mecanismo de traslado</div><span class="tb-sub">Etapa 6 de 8</span></div></div>
+  <div class="scroll">
+    <div class="lbl">¿A d&oacute;nde se lleva el paquete?</div>
+    <button class="choice opt" onclick="nav('salida_paquete')"><div class="ch-ic brand-i"><svg><use href="#i-map"/></svg></div><div><div class="ch-lbl">Entrega directa</div><div class="ch-sub">CME San Pedro &middot; Calzada San Pedro #500</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+    <button class="choice opt" onclick="nav('salida_paquete')"><div class="ch-ic grey-i"><svg><use href="#i-map"/></svg></div><div><div class="ch-lbl">CRyT Fijo</div><div class="ch-sub">Punto de recepci&oacute;n intermedio</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+    <button class="choice opt" onclick="nav('salida_paquete')"><div class="ch-ic grey-i"><svg><use href="#i-truck"/></svg></div><div><div class="ch-lbl">CRyT Itinerante</div><div class="ch-sub">Veh&iacute;culo recoge en ruta</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+    <button class="choice opt" onclick="nav('salida_paquete')"><div class="ch-ic grey-i"><svg><use href="#i-truck"/></svg></div><div><div class="ch-lbl">DAT</div><div class="ch-sub">Veh&iacute;culo de apoyo de funcionarios</div></div><span class="ch-arr"><svg><use href="#i-arrow-r"/></svg></span></button>
+  </div>
+</div>
+
+<!-- ═══════ SALIDA PAQUETE ═══════ -->
+<div class="v" id="salida_paquete">
+  <div class="tb"><button class="tb-back" onclick="nav('mecanismo_traslado')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Salida del paquete</div><span class="tb-sub">Etapa 6 de 8</span></div></div>
+  <div class="scroll">
+    <div class="info-b"><strong id="pkgFolioSalida">&mdash;</strong><br>Registra el momento exacto de salida del paquete.</div>
+    <div class="field"><label>Hora de salida</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="field"><label>Nombre de quien traslada</label><input type="text" placeholder="Nombre completo..."/></div>
+    <div class="field"><label>Cargo</label><input type="text" placeholder="Ej. Presidente de Mesa Directiva..."/></div>
+    <div class="info-b"><strong>Destino</strong><br><span id="pkgDestino">CME del municipio &mdash; Entrega directa</span></div>
+    <div class="photo-btn" id="ph_salida" onclick="takePhoto('ph_salida')"><svg><use href="#i-cam"/></svg><span>Foto antes de salir (opcional)</span></div>
+    <button class="btn-p" onclick="avanzarFase('TRASLADO','traslado','Salida registrada','Paquete en estado EN TRASLADO','entrega_paquete')"><svg><use href="#i-check"/></svg>Confirmar salida</button>
+  </div>
+</div>
+
+<!-- ═══════ ENTREGA PAQUETE ═══════ -->
+<div class="v" id="entrega_paquete">
+  <div class="tb"><button class="tb-back" onclick="nav('salida_paquete')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Entrega del paquete</div><span class="tb-sub">Etapa 7 de 8</span></div></div>
+  <div class="scroll">
+    <div class="info-b"><strong>Registra la llegada al punto de recepci&oacute;n.</strong></div>
+    <div class="field"><label>Hora de entrega</label><div class="field-row"><div class="field"><input type="time" data-now/></div></div></div>
+    <div class="lbl">Estado del paquete al llegar</div>
+    <div class="rad-list" id="rl_entrega"></div>
+    <div class="lbl">Qui&eacute;n lo recibi&oacute;</div>
+    <div class="field"><input type="text" placeholder="Nombre de quien recibe..."/></div>
+    <div class="photo-btn" id="ph_acuse" onclick="takePhoto('ph_acuse')"><svg><use href="#i-cam"/></svg><span>Foto del acuse de entrega</span></div>
+    <button class="btn-p grn" onclick="avanzarFase('RECIBIDA','entrega','Entrega confirmada','Jornada completa.','fin_jornada')"><svg><use href="#i-check"/></svg>Confirmar entrega</button>
+  </div>
+</div>
+
+<!-- ═══════ FIN DE JORNADA ═══════ -->
+<div class="v" id="fin_jornada">
+  <div class="tb" style="background:linear-gradient(135deg,var(--brand-l),var(--brand-dd));border-bottom:none;"><div style="flex:1;text-align:center"><div class="tb-title" style="color:#fff;font-size:.95rem;">Jornada completa</div></div></div>
+  <div class="succ">
+    <div class="succ-ic"><svg><use href="#i-check"/></svg></div>
+    <div class="succ-t">Jornada completa</div>
+    <div class="succ-s" data-cxs>&mdash;</div>
+    <div class="sum" id="finResumen">
+      <!-- Filas generadas dinámicamente con las horas reales registradas -->
+    </div>
+    <div class="info-b" style="width:100%;text-align:center;"><strong>Tiempo total de jornada</strong><br><span id="finTotalTiempo" style="font-family:'Source Serif 4',serif;font-size:1.1rem;font-weight:700;color:var(--brand);">&mdash;</span></div>
+    <div style="font-size:.82rem;color:var(--text-2);text-align:center;line-height:1.6;padding:0 8px">Gracias por tu trabajo en esta Jornada Electoral.<br>Tu informe qued&oacute; completo y respaldado.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+      <button class="btn-p" onclick="nav('resumen_completo')"><svg><use href="#i-file"/></svg>Ver resumen completo</button>
+      <button class="btn-s" onclick="cerrarSesion()">Cerrar sesi&oacute;n</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ RESUMEN COMPLETO DE JORNADA ═══════ -->
+<div class="v" id="resumen_completo">
+  <div class="tb"><button class="tb-back" onclick="nav('fin_jornada')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Resumen de la jornada</div><span class="tb-sub">Informe completo</span></div></div>
+  <div class="scroll">
+    <div class="lbl">Datos de la casilla</div>
+    <div class="prf-list" id="rcCasilla"></div>
+
+    <div class="lbl">L&iacute;nea de tiempo</div>
+    <div class="prf-list" id="rcTimeline"></div>
+
+    <div class="lbl">Paquete electoral</div>
+    <div class="prf-list" id="rcPaquete"></div>
+
+    <div class="info-b" style="text-align:center;"><strong>Tiempo total de jornada</strong><br><span id="rcTotal" style="font-family:'Source Serif 4',serif;font-size:1.1rem;font-weight:700;color:var(--brand);">&mdash;</span></div>
+
+    <button class="btn-s" onclick="nav('fin_jornada')">Volver</button>
+    <button class="btn-p red" onclick="cerrarSesion()"><svg><use href="#i-out"/></svg>Cerrar sesi&oacute;n</button>
+  </div>
+</div>
+
+<!-- ═══════ PERFIL ═══════ -->
+<div class="v" id="perfil">
+  <div class="tb"><button class="tb-back" onclick="nav('hub')"><svg><use href="#i-back"/></svg></button><div><div class="tb-title">Mi perfil</div><span class="tb-sub">Sesi&oacute;n activa</span></div></div>
+  <div class="scroll">
+    <div class="prf-hd">
+      <div class="prf-avatar" id="prfIni">--</div>
+      <div class="prf-id">
+        <div class="prf-name" id="prfName">&mdash;</div>
+        <div class="prf-rol" id="prfRol">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="lbl">Datos del usuario</div>
+    <div class="prf-list">
+      <div class="prf-row"><span class="prf-l">Folio</span><span class="prf-v" id="prfFolio">&mdash;</span></div>
+      <div class="prf-row"><span class="prf-l">Rol</span><span class="prf-v" id="prfRol2">&mdash;</span></div>
+      <div class="prf-row"><span class="prf-l">Zona ARE</span><span class="prf-v" id="prfZona">&mdash;</span></div>
+      <div class="prf-row"><span class="prf-l">Tel&eacute;fono</span><span class="prf-v" id="prfTel">&mdash;</span></div>
+      <div class="prf-row"><span class="prf-l">Casillas asignadas</span><span class="prf-v" id="prfCasillas">&mdash;</span></div>
+    </div>
+
+    <div class="lbl">Conexi&oacute;n</div>
+    <div class="prf-list">
+      <div class="prf-row"><span class="prf-l">Estado</span><span class="prf-v" id="prfConn"><span class="conn-dot"></span> En l&iacute;nea</span></div>
+      <div class="prf-row"><span class="prf-l">Sincronizaci&oacute;n</span><span class="prf-v" id="prfSync">&mdash;</span></div>
+    </div>
+
+    <div class="lbl">Apoyo a otras ARE/ZORE</div>
+    <div class="prf-list">
+      <div class="prf-row" style="align-items:center">
+        <span class="prf-l" style="line-height:1.4">Disponible para apoyar otra zona<br><small style="color:var(--text-3);font-weight:500">Tu SEL y Coordinaci&oacute;n podr&aacute;n contactarte para reasignaciones.</small></span>
+        <label class="switch" style="margin-left:auto">
+          <input type="checkbox" id="dispToggle">
+          <span class="switch__track"><span class="switch__dot"></span></span>
+        </label>
+      </div>
+      <div class="prf-row"><span class="prf-l">&Uacute;ltimo cambio</span><span class="prf-v" id="dispTs">&mdash;</span></div>
+    </div>
+
+    <button class="btn-p red" onclick="cerrarSesion()"><svg><use href="#i-out"/></svg>Cerrar sesi&oacute;n</button>
+    <button class="btn-s" onclick="nav('hub')">Volver al inicio</button>
+  </div>
+</div>
+
+<!-- ═══════ BOTTOM NAV (global, persistente entre vistas) ═══════ -->
+<nav class="bnav">
+  <button class="bnav-it on" data-bnav="inicio"      onclick="bnavGo('inicio')"><svg><use href="#i-home"/></svg><span>Inicio</span></button>
+  <button class="bnav-it"    data-bnav="incidencias" onclick="bnavGo('incidencias')"><svg><use href="#i-alert"/></svg><span>Incidencias</span></button>
+  <button class="bnav-it"    data-bnav="jornada"     onclick="bnavGo('jornada')"><svg><use href="#i-clip"/></svg><span>Jornada</span></button>
+  <button class="bnav-it"    data-bnav="paquete"     onclick="bnavGo('paquete')"><svg><use href="#i-box"/></svg><span>Paquete</span></button>
+  <button class="bnav-it"    data-bnav="perfil"      onclick="bnavGo('perfil')"><svg><use href="#i-user"/></svg><span>Perfil</span></button>
+</nav>
+
+</div><!-- app -->
+
+<!-- ═══════ SHEET ═══════ -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet(event)">
+  <div class="sheet"><div class="sheet-handle"></div><div class="sheet-t">Casillas asignadas</div><div id="sheetList"></div></div>
+</div>
+
+<!-- ═══════ SHEET LLAMAR AL SEL ═══════ -->
+<div class="sheet-bg" id="sheetBgSel" onclick="closeSheetSel(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-t">Tu SEL de zona</div>
+    <div id="sheetSelBody" style="padding:8px 4px 16px;display:flex;flex-direction:column;gap:10px;">Cargando&hellip;</div>
+  </div>
+</div>
+
+<!-- ═══════ SHEET AYUDA ═══════ -->
+<div class="sheet-bg" id="sheetBgHelp" onclick="closeHelpBackdrop(event)">
+  <div class="sheet help-sheet">
+    <div class="sheet-handle"></div>
+    <div class="help-hd">
+      <div>
+        <div class="help-eyebrow">Gu&iacute;a r&aacute;pida</div>
+        <h2>&iquest;C&oacute;mo funciona el panel CAEL?</h2>
+      </div>
+      <button class="help-close" onclick="closeHelp()" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="help-body">
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-home"/></svg></div>
+        <div class="help-section-txt">
+          <h3>HUB principal</h3>
+          <p>Tu pantalla de inicio. Muestra la fase actual de tu casilla, qu&eacute; acci&oacute;n se espera ahora ("Tu siguiente paso") y el avance de la jornada. Si tienes varias casillas asignadas, toca el encabezado para cambiar entre ellas.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-arrow-r"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Tu siguiente paso</h3>
+          <p>La tarjeta granate indica la acci&oacute;n que el sistema espera de ti seg&uacute;n la fase actual: registrar la instalaci&oacute;n, iniciar la votaci&oacute;n, cerrar las urnas, escrutinio, integraci&oacute;n, traslado y entrega. Tocar el bot&oacute;n te lleva al formulario correspondiente.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic err"><svg><use href="#i-alert"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Reportar problema</h3>
+          <p>Usa esta opci&oacute;n para cualquier incidencia o anomal&iacute;a (violencia, robo, propaganda, problema con el paquete, etc.). El sistema clasifica autom&aacute;ticamente la prioridad y notifica al SEL y al panel Central en tiempo real. <strong>Funciona sin red</strong>: el reporte se sincroniza al recuperar conexi&oacute;n.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-clip"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Registro de la jornada</h3>
+          <p>Las 7 etapas oficiales: instalaci&oacute;n &rarr; inicio &rarr; cierre &rarr; escrutinio &rarr; integraci&oacute;n &rarr; traslado &rarr; entrega. Cada paso confirmado queda registrado con su hora exacta y se notifica autom&aacute;ticamente al SEL.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-box"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Paquete electoral</h3>
+          <p>Al cerrar la votaci&oacute;n se integra el paquete y se genera su QR/folio &uacute;nico. Cada evento de la cadena de custodia (salida, traslado, entrega) queda registrado con hora y ubicaci&oacute;n para auditor&iacute;a posterior.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic blue"><svg><use href="#i-phone"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Llamar al SEL</h3>
+          <p>L&iacute;nea directa con tu Supervisor Electoral Local. &Uacute;sala para dudas operativas, escalamiento de incidencias graves o solicitar apoyo en sitio.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-bell"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Modo sin conexi&oacute;n</h3>
+          <p>La app funciona sin red. Si capturas algo sin se&ntilde;al, queda en cola y se sincroniza autom&aacute;ticamente al volver el internet. No pierdes informaci&oacute;n.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-map"/></svg></div>
+        <div class="help-section-txt">
+          <h3>&iquest;Por qu&eacute; me pide la ubicaci&oacute;n?</h3>
+          <p>Solo para <strong>georreferenciar las incidencias</strong> que reportes. Cuando env&iacute;as un reporte, se adjuntan las coordenadas exactas del tel&eacute;fono en ese momento para que en el mapa de Coordinaci&oacute;n Central el pin caiga donde realmente est&aacute; ocurriendo el hecho (no donde est&aacute; la casilla). Si rechazas el permiso o no hay GPS, se usan las coordenadas de la casilla como respaldo. <strong>No hay rastreo en vivo</strong>: solo se lee tu ubicaci&oacute;n cuando t&uacute; mandas un reporte, nunca de forma continua.</p>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-ic"><svg><use href="#i-user"/></svg></div>
+        <div class="help-section-txt">
+          <h3>Barra inferior</h3>
+          <p><strong>Inicio</strong>: vuelve al HUB. <strong>Incidencias</strong>: atajo r&aacute;pido para reportar. <strong>Jornada</strong>: timeline de las etapas. <strong>Paquete</strong>: integraci&oacute;n y QR (se habilita al cerrar votaci&oacute;n). <strong>Perfil</strong>: tus datos y opci&oacute;n para cerrar sesi&oacute;n.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toastEl"><div class="toast-ic ok" id="tIc"><svg><use href="#i-check"/></svg></div><div><strong id="tT">—</strong><span id="tM">—</span></div></div>
+
+<!-- QR generator (open source, MIT, servido localmente para evitar tracking
+     prevention del navegador y para que la demo funcione sin internet) -->
+<script src="js/qrcode.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+<script src="js/cael.js"></script>
+</body>
+</html>

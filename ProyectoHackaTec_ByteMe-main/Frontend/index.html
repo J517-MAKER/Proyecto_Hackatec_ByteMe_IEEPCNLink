@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="IEEPCNLink — Seguimiento operativo de la Jornada Electoral del IEEPCNL." />
+  <title>IEEPCNLink — Acceso</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8B3A62" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<main class="login">
+
+  <!-- Panel institucional -->
+  <aside class="login__brand">
+    <div class="login__logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+    </div>
+
+    <div class="login__institution">
+      <span class="login__institution-eyebrow">Instituto Estatal Electoral y de Participación Ciudadana</span>
+      <div class="login__institution-name">Nuevo León<br/>Jornada Electoral 2027</div>
+    </div>
+
+    <blockquote class="login__quote">
+      “La confianza en los procesos electorales se construye con trazabilidad
+      operativa, evidencia documentada y reacción oportuna en territorio.”
+      <span class="login__quote-source">Plataforma IEEPCNLink · uso institucional</span>
+    </blockquote>
+
+    <span class="login__footer">© 2027 IEEPCNL · Uso interno · Coordinación Central</span>
+  </aside>
+
+  <!-- Panel derecho — bienvenida con tarjetas de rol -->
+  <section class="login__pane">
+    <div class="welcome">
+
+      <header class="login__header">
+        <div class="login__header-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 11-7-7"/><path d="M19 5l-7 7"/></svg>
+        </div>
+        <div class="login__header-text">
+          <strong>IEEPCNLink</strong>
+          <span>Seguimiento operativo · v1.0</span>
+        </div>
+      </header>
+
+      <h1 class="login__title">Bienvenido</h1>
+      <p class="login__subtitle">
+        Selecciona un rol para ver la plataforma con sus permisos reales.
+        Las credenciales se autocompletan. Tambi&eacute;n puedes ingresar
+        manualmente m&aacute;s abajo.
+      </p>
+
+      <div id="loginAlert" class="login__alert" role="alert"></div>
+
+      <div class="welcome__cards" role="list" aria-label="Roles disponibles para la demo">
+        <button type="button" class="welcome-card" data-rol="CENTRAL"
+                data-folio="CENTRAL-001" data-pwd="central2026" role="listitem">
+          <span class="welcome-card__rol">Supervisi&oacute;n Central</span>
+          <span class="welcome-card__name">Dashboard estatal</span>
+          <span class="welcome-card__desc">Mapa operativo, feed en vivo, KPIs y exportar CSV.</span>
+          <span class="welcome-card__cta">Entrar como Central <span aria-hidden="true">&rsaquo;</span></span>
+        </button>
+
+        <button type="button" class="welcome-card" data-rol="SEL"
+                data-folio="SEL-D01" data-pwd="sel2026" role="listitem">
+          <span class="welcome-card__rol">Supervisor SEL</span>
+          <span class="welcome-card__name">Distrito D01</span>
+          <span class="welcome-card__desc">Resumen de zona y atenci&oacute;n de incidencias del distrito.</span>
+          <span class="welcome-card__cta">Entrar como SEL <span aria-hidden="true">&rsaquo;</span></span>
+        </button>
+
+        <button type="button" class="welcome-card" data-rol="CAEL"
+                data-folio="CAEL-D01Z02A031" data-pwd="demo2026" role="listitem">
+          <span class="welcome-card__rol">CAEL en campo</span>
+          <span class="welcome-card__name">ARE D01Z02A031</span>
+          <span class="welcome-card__desc">App m&oacute;vil: captura por casilla, cadena de custodia.</span>
+          <span class="welcome-card__cta">Entrar como CAEL <span aria-hidden="true">&rsaquo;</span></span>
+        </button>
+
+        <button type="button" class="welcome-card welcome-card--admin" data-rol="ADMIN"
+                data-folio="ADMIN-IEEPCNL" data-pwd="admin2026" role="listitem">
+          <span class="welcome-card__rol">Administrador</span>
+          <span class="welcome-card__name">Coordinaci&oacute;n general</span>
+          <span class="welcome-card__desc">Funciones demo, CRUD de casillas y usuarios.</span>
+          <span class="welcome-card__cta">Entrar como Admin <span aria-hidden="true">&rsaquo;</span></span>
+        </button>
+      </div>
+
+      <details class="welcome__manual">
+        <summary>Ingresar manualmente con folio y contrase&ntilde;a</summary>
+        <form class="welcome__form" id="loginForm" autocomplete="off">
+          <div class="input-group">
+            <label class="field-label" for="folio">Folio o clave</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <input id="folio" name="folio" type="text" required
+                     placeholder="Ej. CAEL-D01Z02A031" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="field-label" for="password">Contrase&ntilde;a</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <input id="password" name="password" type="password" required
+                     class="has-trailing" placeholder="Ingresa tu contrase&ntilde;a"
+                     autocomplete="current-password" />
+              <button type="button" class="trailing-btn" id="togglePwd" aria-label="Mostrar contrase&ntilde;a">
+                <svg id="togglePwdIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="submitBtn" type="submit">Iniciar sesi&oacute;n</button>
+        </form>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script>
+  // ===== Tarjetas de rol: autollenan y disparan submit =====
+  document.querySelectorAll('.welcome-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const folio = card.dataset.folio;
+      const pwd   = card.dataset.pwd;
+      if (!folio || !pwd) return;
+      // Asegura que el form esté visible aunque el <details> esté cerrado.
+      const det = document.querySelector('.welcome__manual');
+      if (det && !det.open) det.open = true;
+      document.getElementById('folio').value = folio;
+      document.getElementById('password').value = pwd;
+      card.classList.add('is-loading');
+      // requestSubmit() respeta el handler async del form (en auth.js)
+      const form = document.getElementById('loginForm');
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  });
+
+  // ===== Toggle contraseña =====
+  const pwd = document.getElementById('password');
+  const tgl = document.getElementById('togglePwd');
+  const tglIcon = document.getElementById('togglePwdIcon');
+  if (tgl) tgl.addEventListener('click', () => {
+    const showing = pwd.type === 'text';
+    pwd.type = showing ? 'password' : 'text';
+    tglIcon.innerHTML = showing
+      ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+      : '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  });
+
+  // ===== Atajo demo: Alt+D autollenar al CAEL (rol más común para probar) =====
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && e.key.toLowerCase() === 'd') {
+      const det = document.querySelector('.welcome__manual');
+      if (det && !det.open) det.open = true;
+      document.getElementById('folio').value = 'CAEL-D01Z02A031';
+      pwd.value = 'demo2026';
+    }
+  });
+
+  // ===== PWA SW registration =====
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

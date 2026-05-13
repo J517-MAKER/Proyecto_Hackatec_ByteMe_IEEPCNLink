@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEEPCNLink — Supervisión Central</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8B3A62" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet (CDN open source) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .central-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 18px;
+      min-height: calc(100vh - 86px - 64px);
+    }
+
+    .map-wrap {
+      background: var(--white);
+      border: 1px solid var(--brd);
+      border-radius: var(--r);
+      box-shadow: var(--sh);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .map-toolbar {
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      border-bottom: 1px solid var(--brd);
+      background: linear-gradient(180deg, #fafafb 0%, var(--white) 100%);
+    }
+    /* Fila 1: tres selects de filtrado primario */
+    .map-toolbar__filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .map-toolbar__filters select {
+      flex: 1 1 200px;
+      min-width: 0;
+      border: 1.5px solid var(--brd);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: .85rem;
+      background: var(--white);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .map-toolbar__filters select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-s);
+    }
+    /* Fila 2: buscador + toggle "mapa de calor" */
+    .map-toolbar__search {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .map-search {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+    .map-search__ic {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--text-3);
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+    .map-search input {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      border: 1.5px solid var(--brd);
+      border-radius: var(--r-sm);
+      font-family: inherit;
+      font-size: .85rem;
+      background: var(--white);
+      color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
+      /* Quita las flechas del number input */
+      -moz-appearance: textfield;
+    }
+    .map-search input::-webkit-outer-spin-button,
+    .map-search input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .map-search input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-s);
+    }
+    .map-search input:focus + .map-search__ic,
+    .map-search:focus-within .map-search__ic {
+      stroke: var(--brand);
+    }
+    .map-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      background: var(--white);
+      border: 1.5px solid var(--brd);
+      border-radius: var(--r-sm);
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .map-toggle:hover {
+      border-color: var(--brand-b);
+      background: var(--brand-s);
+      color: var(--brand);
+    }
+    .map-toggle.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(139, 58, 98, .22);
+    }
+    .map-toggle.is-active:hover {
+      background: var(--brand-d);
+      border-color: var(--brand-d);
+      color: #fff;
+    }
+    .map-toggle svg {
+      width: 14px; height: 14px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2;
+    }
+    /* Fila 3: leyenda como chips compactos */
+    .map-toolbar__legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 7px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--brd);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 8px;
+      background: var(--bg);
+      border: 1px solid var(--brd);
+      border-radius: 99px;
+      font-size: .7rem;
+      color: var(--text-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .legend-chip i {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .8);
+    }
+    /* Confina los stacking contexts internos de Leaflet (marker-pane z=600,
+       popup-pane z=700, control z=800) para que no compitan globalmente
+       contra el shell ni los overlays (sheet/modal/toast). Sin esto, los
+       pines/clusters se cuelan ENCIMA del menú "Más" en móvil. */
+    #map {
+      flex: 1;
+      min-height: 460px;
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+    }
+
+    .sidepanel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .live-feed {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      max-height: 540px;
+    }
+    .live-feed .card__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0;
+    }
+    .feed-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--brd);
+      align-items: flex-start;
+    }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item.is-new {
+      background: linear-gradient(90deg, var(--warn-s), transparent 80%);
+      animation: feedIn .6s ease;
+    }
+    @keyframes feedIn {
+      from { background: var(--warn-s); }
+      to   { background: linear-gradient(90deg, var(--warn-s), transparent 80%); }
+    }
+    .feed-item__dot {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--brand-s);
+      border: 1px solid var(--brand-b);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feed-item__dot.is-critica { background: var(--err-s); border-color: var(--err-b); }
+    .feed-item__dot.is-alta    { background: var(--warn-s); border-color: var(--warn-b); }
+    .feed-item__dot.is-media   { background: var(--brand-s); border-color: var(--brand-b); }
+    .feed-item__dot.is-baja    { background: var(--ok-s); border-color: var(--ok-b); }
+    .feed-item__dot svg {
+      width: 16px; height: 16px; stroke-width: 2; fill: none;
+    }
+    .feed-item__dot.is-critica svg { stroke: var(--err); }
+    .feed-item__dot.is-alta    svg { stroke: var(--warn); }
+    .feed-item__dot.is-media   svg { stroke: var(--brand); }
+    .feed-item__dot.is-baja    svg { stroke: var(--ok); }
+
+    .feed-item__body strong {
+      display: block;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .feed-item__body p {
+      font-size: .8rem;
+      color: var(--text-2);
+      line-height: 1.45;
+      margin-bottom: 4px;
+    }
+    .feed-item__body .meta {
+      font-size: .68rem;
+      color: var(--text-3);
+      letter-spacing: .02em;
+    }
+    .feed-item__time {
+      font-size: .68rem;
+      color: var(--text-3);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chart-card { min-height: 280px; }
+    #chartCategorias { width: 100%; height: 240px; }
+
+    @media (max-width: 1100px) {
+      .central-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .central-grid,
+      [data-view] .central-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+        min-height: 0;
+      }
+      .map-wrap { border-radius: var(--r); }
+      #map { min-height: 320px; height: 50vh; }
+      .map-toolbar { padding: 12px 12px 10px; gap: 9px; }
+      .map-toolbar__filters select {
+        flex: 1 1 100%;
+        font-size: .84rem;
+      }
+      .map-toolbar__search { flex-direction: column; gap: 8px; }
+      .map-toggle { justify-content: center; width: 100%; }
+      .map-toolbar__legend { gap: 5px 6px; }
+      .legend-chip { font-size: .66rem; padding: 3px 8px 3px 7px; }
+      .live-feed { min-height: 280px; max-height: 50vh; }
+      .feed-item { padding: 12px 14px; gap: 10px; }
+      .chart-card { min-height: 220px; }
+      #chartCategorias { height: 200px; }
+      /* Aside de detalle: deja de tener min-height fijo en móvil */
+      .central-grid > aside.card,
+      [data-view] .central-grid > aside.card {
+        min-height: 0 !important;
+      }
+      .inc-det__row { grid-template-columns: 1fr; gap: 2px; padding: 8px 0; }
+      .inc-det__row strong { padding-top: 0; }
+      .inc-det__actions .btn-primary,
+      .inc-det__actions .btn-secondary { width: 100%; }
+    }
+
+    /* Pulsing pin para incidencia crítica recién entrada */
+    .leaflet-pulse {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--err);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 0 rgba(185,28,28,.6);
+      animation: pulse-pin 1.6s ease-out infinite;
+    }
+    @keyframes pulse-pin {
+      0%   { box-shadow: 0 0 0 0 rgba(185,28,28,.55); }
+      70%  { box-shadow: 0 0 0 16px rgba(185,28,28,0); }
+      100% { box-shadow: 0 0 0 0 rgba(185,28,28,0); }
+    }
+    .leaflet-fase {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.18);
+    }
+
+    /* Pin de incidencia activa (clickable con popup) */
+    .leaflet-inc {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.30);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+    .leaflet-inc--critica { background: #b91c1c; }
+    .leaflet-inc--alta    { background: #b45309; }
+    .leaflet-inc--media   { background: #1d4ed8; }
+    .leaflet-inc--baja    { background: #475569; opacity: .75; }
+    .leaflet-inc--critica { animation: incPulse 2s ease-in-out infinite; }
+    @keyframes incPulse {
+      0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,.30), 0 0 0 0 rgba(185,28,28,.5); }
+      50%      { box-shadow: 0 2px 6px rgba(0,0,0,.30), 0 0 0 8px rgba(185,28,28,0); }
+    }
+
+    /* Estilos del contenido del popup de incidencia */
+    .inc-pop {
+      font-family: 'DM Sans', sans-serif;
+      min-width: 260px; max-width: 320px;
+    }
+    .inc-pop__hd {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .inc-pop__cat {
+      font-size: .72rem; font-weight: 800; letter-spacing: .05em;
+      color: #b91c1c;
+    }
+    .inc-pop__cat--alta    { color: #b45309; }
+    .inc-pop__cat--media   { color: #1d4ed8; }
+    .inc-pop__cat--baja    { color: #475569; }
+    .inc-pop__ts {
+      font-size: .68rem; color: #94a3b8;
+    }
+    .inc-pop__txt {
+      font-size: .82rem; color: #0f172a;
+      line-height: 1.5; margin: 4px 0 10px;
+    }
+    .inc-pop__row {
+      display: flex; gap: 6px;
+      font-size: .76rem; line-height: 1.5;
+    }
+    .inc-pop__row strong { color: #475569; font-weight: 600; min-width: 78px; display: inline-block; }
+    .inc-pop__sep {
+      height: 1px; background: #e2e0e5; margin: 8px 0;
+    }
+    .inc-pop__foto {
+      margin: 6px 0 8px;
+    }
+    .inc-pop__foto img {
+      width: 100%; max-height: 160px; object-fit: cover;
+      border-radius: 6px; border: 1px solid #e2e0e5;
+      display: block;
+    }
+    .inc-det__foto {
+      margin: 10px 0 14px;
+    }
+    .inc-det__foto img {
+      width: 100%; max-height: 280px; object-fit: cover;
+      border-radius: 8px; border: 1px solid #e2e0e5;
+      display: block; cursor: zoom-in;
+    }
+    .inc-pop__sug {
+      background: #fef3c7; border-left: 3px solid #b45309;
+      padding: 6px 8px; font-size: .76rem; color: #78350f;
+      border-radius: 0 4px 4px 0; margin: 6px 0;
+    }
+    .inc-pop__actions {
+      display: flex; gap: 6px; margin-top: 8px;
+    }
+    .inc-pop__btn {
+      flex: 1;
+      padding: 7px 10px; border-radius: 6px; border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .74rem; font-weight: 700; cursor: pointer;
+      background: var(--brand); color: #fff;
+      transition: background .15s;
+    }
+    .inc-pop__btn:hover { background: var(--brand-d); }
+    .inc-pop__btn[disabled] { background: #94a3b8; cursor: default; }
+    .inc-pop__btn--danger { background: #b91c1c; }
+    .inc-pop__btn--danger:hover { background: #7f1d1d; }
+    .inc-pop__btn--warn { background: #b45309; }
+    .inc-pop__btn--warn:hover { background: #92400e; }
+    .inc-pop__estado {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: .64rem; font-weight: 700; letter-spacing: .05em;
+      background: #f4f3f5; color: #475569; border: 1px solid #e2e0e5;
+    }
+
+    /* Badge del enlace "Alertas operativas" en sidebar */
+    .nav-badge {
+      display: inline-block; margin-left: 6px;
+      padding: 2px 8px; border-radius: 99px;
+      background: #b45309; color: #fff;
+      font-size: .66rem; font-weight: 800; letter-spacing: .04em;
+      min-width: 22px; text-align: center;
+      vertical-align: middle;
+    }
+    .nav-badge.is-critica { background: #b91c1c; }
+
+    /* Popup de casilla enriquecido */
+    .cas-pop {
+      font-family: 'DM Sans', sans-serif;
+      min-width: 240px; max-width: 300px;
+    }
+    .cas-pop__hd strong { font-size: .9rem; color: #0f172a; }
+    .cas-pop__sub { font-size: .74rem; color: #475569; margin-top: 2px; }
+    .cas-pop__row {
+      display: flex; gap: 8px;
+      font-size: .76rem; line-height: 1.55;
+    }
+    .cas-pop__row strong { color: #475569; font-weight: 600; min-width: 90px; }
+    .cas-pop__alert {
+      background: #fef2f2; border-left: 3px solid #b91c1c;
+      padding: 6px 8px; font-size: .76rem; color: #7f1d1d;
+      border-radius: 0 4px 4px 0; margin-top: 8px;
+      font-weight: 600;
+    }
+    .cas-pop__fase {
+      display: inline-block; margin-top: 8px;
+      padding: 3px 10px; border-radius: 99px;
+      background: #f4f3f5; font-size: .68rem; font-weight: 700;
+      letter-spacing: .04em; color: #0f172a;
+    }
+
+    /* Timeline de cadena de custodia */
+    .pkg-timeline { display: flex; flex-direction: column; gap: 12px; }
+    .pkg-tl-row {
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      gap: 10px;
+      position: relative;
+      padding-left: 4px;
+    }
+    .pkg-tl-row:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 14px; bottom: -12px;
+      width: 2px;
+      background: var(--brd);
+    }
+    .pkg-tl-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--brand);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--brand-b);
+      margin-top: 4px;
+      position: relative; z-index: 1;
+    }
+    .pkg-tl-body strong {
+      display: block;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: .02em;
+    }
+    .pkg-tl-time {
+      font-size: .68rem;
+      color: var(--text-3);
+      letter-spacing: .02em;
+    }
+    .pkg-tl-meta {
+      font-size: .78rem;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    /* Tabla de paquetes con click destacado */
+    #tblPaquetes tbody tr:hover { background: var(--brand-s); }
+    #tblIncCentral tbody tr { cursor: pointer; }
+    #tblIncCentral tbody tr:hover td { background: var(--brand-s); }
+    #tblIncCentral tbody tr.is-selected td { background: var(--brand-s); }
+
+    /* Panel de detalle de incidencia */
+    .inc-det__hd {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--brd);
+    }
+    .inc-det__cat {
+      font-size: .82rem; font-weight: 800; letter-spacing: .04em;
+      color: var(--text);
+    }
+    .inc-det__prio { font-size: .68rem; letter-spacing: .05em; }
+    .inc-det__txt {
+      font-size: .92rem; line-height: 1.55; color: var(--text);
+      padding: 8px 0 12px;
+    }
+    .inc-det__row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 8px;
+      font-size: .82rem;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--brd);
+    }
+    .inc-det__row strong {
+      color: var(--text-3); font-weight: 600;
+      font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+      padding-top: 2px;
+    }
+    .inc-det__sug {
+      background: var(--warn-s); border-left: 3px solid var(--warn);
+      padding: 10px 12px; font-size: .82rem; color: #78350f;
+      border-radius: 0 6px 6px 0; margin: 14px 0;
+      line-height: 1.55;
+    }
+    .inc-det__sug-lbl {
+      font-size: .64rem; font-weight: 800; letter-spacing: .08em;
+      color: var(--warn); display: block; margin-bottom: 4px;
+    }
+    .inc-det__actions {
+      display: flex; gap: 8px; margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .inc-det__actions .btn-primary,
+    .inc-det__actions .btn-secondary {
+      width: auto; padding: 9px 14px; font-size: .82rem; margin-top: 0;
+    }
+
+    /* === Multi-select admin (Casillas / Usuarios) === */
+    .bulk-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px;
+      background: var(--brand-s);
+      border-bottom: 1px solid var(--brand-b);
+      font-size: .82rem; color: var(--text);
+      flex-wrap: wrap;
+    }
+    .bulk-bar[hidden] { display: none; }
+    .bulk-bar__count { font-weight: 700; margin-right: auto; }
+    .bulk-bar button {
+      padding: 7px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--brd);
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .bulk-bar button:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .bulk-bar button.is-danger { color: #b91c1c; border-color: rgba(185,28,28,.3); }
+    .bulk-bar button.is-danger:hover { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+    .bulk-bar button.is-ok { color: #047857; border-color: rgba(5,150,105,.3); }
+    .bulk-bar button.is-ok:hover { background: #059669; color: #fff; border-color: #059669; }
+    .bulk-bar button svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Checkbox columna */
+    .table th.col-check,
+    .table td.col-check { width: 36px; text-align: center; padding-left: 14px; padding-right: 0; }
+    .table input.row-check,
+    .table input.head-check { width: 16px; height: 16px; cursor: pointer; accent-color: var(--brand); margin: 0; }
+    .table tbody tr.is-checked td { background: var(--brand-s); }
+
+    /* Progreso de import CSV */
+    .csv-import { display: flex; flex-direction: column; gap: 12px; }
+    .csv-import__drop {
+      padding: 18px; border: 2px dashed var(--brd);
+      border-radius: var(--r); background: var(--bg);
+      text-align: center; font-size: .82rem; color: var(--text-2);
+    }
+    .csv-import__drop strong { color: var(--brand); }
+    .csv-import__preview {
+      max-height: 220px; overflow: auto; border: 1px solid var(--brd);
+      border-radius: var(--r-sm); background: var(--white);
+    }
+    .csv-import__preview table { width: 100%; border-collapse: collapse; font-size: .74rem; }
+    .csv-import__preview th, .csv-import__preview td {
+      padding: 6px 9px; border-bottom: 1px solid var(--brd);
+      text-align: left; white-space: nowrap;
+    }
+    .csv-import__preview th {
+      background: var(--bg); position: sticky; top: 0; font-weight: 700;
+      color: var(--text-2); font-size: .68rem; text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .csv-import__msg { font-size: .78rem; color: var(--text-2); }
+    .csv-import__msg.is-err { color: #b91c1c; }
+    .csv-import__msg.is-ok  { color: #047857; }
+    .csv-import__bar {
+      height: 8px; background: var(--brd); border-radius: 99px; overflow: hidden;
+    }
+    .csv-import__bar > div {
+      height: 100%; background: var(--brand);
+      transition: width .15s linear;
+    }
+  </style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid"  viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-list"  viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-box"   viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></symbol>
+  <symbol id="i-pin"   viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-out"   viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-upload"   viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-reload"   viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10"/><path d="M20.49 15a9 9 0 01-14.85 3.36L1 14"/></symbol>
+  <symbol id="i-plus"     viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-edit"     viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-trash"    viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2"/></symbol>
+  <symbol id="i-x"        viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-users"    viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></symbol>
+  <symbol id="i-more"     viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></symbol>
+  <symbol id="i-file"     viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-help"     viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-shield"   viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-bell"     viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></symbol>
+  <symbol id="i-map"      viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-search"   viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-flame"    viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></symbol>
+  <symbol id="i-clock"    viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+</svg>
+
+<div class="shell">
+
+  <nav class="shell__nav" aria-label="Navegación principal">
+    <div class="shell__brand">
+      <div class="shell__brand-mark"><svg><use href="#i-pin"/></svg></div>
+      <div class="shell__brand-text">
+        <strong>IEEPCNLink</strong>
+        <span>Supervisión Central · v1.0</span>
+      </div>
+    </div>
+
+    <div class="shell__nav-section">Tablero</div>
+    <ul class="shell__nav-list">
+      <li class="shell__nav-item"><a class="is-active" href="#mapa"        data-view="mapa"><svg><use href="#i-grid"/></svg>Mapa operativo</a></li>
+      <li class="shell__nav-item"><a                   href="#incidencias" data-view="incidencias"><svg><use href="#i-alert"/></svg>Incidencias</a></li>
+      <li class="shell__nav-item"><a                   href="#cadena"      data-view="cadena"><svg><use href="#i-box"/></svg>Cadena de custodia</a></li>
+      <li class="shell__nav-item"><a                   href="#reportes"    data-view="reportes"><svg><use href="#i-list"/></svg>Reportes SEL</a></li>
+      <li class="shell__nav-item"><a                   href="#alertas"     data-view="alertas"><svg><use href="#i-alert"/></svg>Alertas operativas <span id="alertasBadge" class="nav-badge" hidden>0</span></a></li>
+    </ul>
+
+    <div class="shell__nav-section">Acciones</div>
+    <ul class="shell__nav-list">
+      <li class="shell__nav-item">
+        <a href="#" id="btnExportCSV" class="js-export-csv"><svg><use href="#i-download"/></svg>Exportar reporte CSV</a>
+      </li>
+      <li class="shell__nav-item">
+        <a href="#" id="btnToggleSonido" class="js-sonido-toggle" title="Reproducir un beep al recibir una incidencia CR&Iacute;TICA">
+          <svg><use href="#i-alert"/></svg>
+          <span>Alerta sonora: <strong id="sonidoLabel" class="js-sonido-label">Off</strong></span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- Solo visible para ADMIN: gestión de catálogo -->
+    <div class="shell__nav-section js-admin-only" id="adminNavSection" hidden>Administraci&oacute;n</div>
+    <ul class="shell__nav-list js-admin-only" id="adminNavList" hidden>
+      <li class="shell__nav-item"><a href="#casillas-admin" data-view="casillas-admin"><svg><use href="#i-pin"/></svg>Casillas</a></li>
+      <li class="shell__nav-item"><a href="#usuarios-admin" data-view="usuarios-admin"><svg><use href="#i-users"/></svg>Usuarios</a></li>
+    </ul>
+
+    <!-- Solo visible para ADMIN: alternar entre BD vacía y datos demo -->
+    <div class="shell__nav-section js-admin-only" id="demoNavSection" hidden>Funciones demo</div>
+    <ul class="shell__nav-list js-admin-only" id="demoNavList" hidden>
+      <li class="shell__nav-item">
+        <a href="#" id="btnDemoToggle" class="js-demo-toggle">
+          <svg><use href="#i-grid"/></svg>
+          <span id="demoToggleLabel" class="js-demo-toggle-label">Cargar datos demo</span>
+        </a>
+      </li>
+      <li class="shell__nav-item">
+        <a href="#" id="btnReiniciarCAEL" class="js-reiniciar-cael">
+          <svg><use href="#i-reload"/></svg>
+          <span>Reiniciar jornada del CAEL</span>
+        </a>
+      </li>
+      <li class="shell__nav-item" style="padding:6px 12px">
+        <span id="demoStatus" class="js-demo-status" style="font-size:.7rem;color:var(--text-3);letter-spacing:.04em">Verificando estado…</span>
+      </li>
+    </ul>
+
+    <div class="shell__user">
+      <div class="shell__user-avatar" id="userInitials">—</div>
+      <div class="shell__user-info">
+        <strong id="userName">Cargando…</strong>
+        <span id="userZona">Supervisión Central</span>
+      </div>
+      <button class="shell__user-logout" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <svg><use href="#i-out"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="shell__main">
+
+    <header class="shell__topbar">
+      <h1 id="viewTitle">Mapa operativo — Jornada Electoral 2027</h1>
+      <div class="shell__topbar-meta">
+        <span class="dot"></span>
+        <span id="connStatus">Conectado en vivo · <span id="ts">--:--</span></span>
+        <button class="topbar-help" id="helpBtn" type="button" title="Ayuda" aria-label="Ayuda">
+          <svg><use href="#i-help"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell__content">
+
+      <!-- KPIs (visibles en todas las vistas) -->
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi"><span class="kpi__label">Casillas</span><span class="kpi__value" id="kpiTotal">—</span><span class="kpi__meta">en el estado</span></div>
+        <div class="kpi is-ok"><span class="kpi__label">En votación</span><span class="kpi__value" id="kpiVotacion">—</span><span class="kpi__meta">recibiendo votantes</span></div>
+        <div class="kpi is-warn"><span class="kpi__label">Incidencias abiertas</span><span class="kpi__value" id="kpiAbiertas">—</span><span class="kpi__meta">requieren seguimiento</span></div>
+        <div class="kpi is-err"><span class="kpi__label">Críticas</span><span class="kpi__value" id="kpiCriticas">—</span><span class="kpi__meta">prioridad máxima</span></div>
+        <div class="kpi is-info"><span class="kpi__label">Paquetes recibidos</span><span class="kpi__value" id="kpiPaquetes">—</span><span class="kpi__meta">en CME</span></div>
+        <a href="#alertas" data-view="alertas" class="kpi is-warn js-kpi-alertas" style="text-decoration:none;color:inherit"><span class="kpi__label">Retrasos / inactividad</span><span class="kpi__value" id="kpiAlertas">—</span><span class="kpi__meta">casillas estancadas</span></a>
+      </div>
+
+      <!-- =========== VISTA: MAPA =========== -->
+      <section data-view="mapa">
+        <div class="central-grid">
+
+          <div class="map-wrap">
+            <div class="map-toolbar">
+              <div class="map-toolbar__filters">
+                <select id="filtroMunicipio">
+                  <option value="amm" selected>Área Metropolitana de Monterrey</option>
+                  <option value="all">Todo el estado</option>
+                  <option value="" disabled>───</option>
+                </select>
+                <select id="filtroFaseMapa">
+                  <option value="">Todas las fases</option>
+                  <option value="PREPARACION">Preparación</option>
+                  <option value="INSTALADA">Instalada</option>
+                  <option value="VOTACION">En votación</option>
+                  <option value="CIERRE">Cierre</option>
+                  <option value="ESCRUTINIO">Escrutinio</option>
+                  <option value="INTEGRACION">Integración</option>
+                  <option value="TRASLADO">Traslado</option>
+                  <option value="RECIBIDA">Recibida en CME</option>
+                </select>
+                <select id="filtroCategoriaInc" title="Filtra los pines de incidencia por categoría del clasificador">
+                  <option value="">Toda categoría</option>
+                  <option value="VIOLENCIA">Violencia</option>
+                  <option value="ROBO">Robo / daño</option>
+                  <option value="SUSPENSION">Suspensión</option>
+                  <option value="PAQUETE">Paquete electoral</option>
+                  <option value="NO_INSTALACION">No instalación</option>
+                  <option value="FUNCIONARIADO">Funcionariado</option>
+                  <option value="IMPEDIMENTO_VOTO">Impedimento al voto</option>
+                  <option value="RECEPCION_ILEGAL">Recepción ilegal</option>
+                  <option value="CIERRE_FUERA_TIEMPO">Cierre fuera de tiempo</option>
+                  <option value="PROBLEMA_ESCRUTINIO">Problema en escrutinio</option>
+                  <option value="PROPAGANDA">Propaganda</option>
+                  <option value="COMPRA_VOTOS">Compra de votos</option>
+                  <option value="OTRO">Otro</option>
+                </select>
+              </div>
+              <div class="map-toolbar__search">
+                <div class="map-search">
+                  <svg class="map-search__ic"><use href="#i-search"/></svg>
+                  <input type="number" id="filtroSeccion" min="1" max="99999" placeholder="Buscar por número de sección" inputmode="numeric" />
+                </div>
+                <button type="button" class="map-toggle" id="btnHeatmap" title="Alternar entre casillas por fase y mapa de calor de incidencias">
+                  <svg><use href="#i-flame"/></svg>
+                  <span>Mapa de calor</span>
+                </button>
+              </div>
+              <div class="map-toolbar__legend" title="Color de cada pin según fase operativa">
+                <span class="legend-chip"><i style="background:#94a3b8"></i>Preparación</span>
+                <span class="legend-chip"><i style="background:#1d4ed8"></i>Instalada · Votación</span>
+                <span class="legend-chip"><i style="background:#b45309"></i>Cierre · Escrutinio · Integración</span>
+                <span class="legend-chip"><i style="background:#7c3aed"></i>Traslado</span>
+                <span class="legend-chip"><i style="background:#059669"></i>Recibida en CME</span>
+              </div>
+            </div>
+            <div id="map" aria-label="Mapa de casillas"></div>
+          </div>
+
+          <aside class="sidepanel">
+            <div class="card live-feed">
+              <div class="card__header">
+                <h2>Incidencias en vivo</h2>
+                <a class="card__header-action" href="#" id="btnPausarFeed">Pausar</a>
+              </div>
+              <div class="card__body" id="feedList">
+                <div class="empty-state">Esperando reportes en vivo…</div>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card__header">
+                <h2>Distribución por categoría</h2>
+              </div>
+              <div class="card__body">
+                <canvas id="chartCategorias"></canvas>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: INCIDENCIAS =========== -->
+      <section data-view="incidencias" hidden>
+        <div class="central-grid" style="grid-template-columns: 1fr 380px">
+          <div class="card">
+            <div class="card__header">
+              <h2>Incidencias del estado</h2>
+              <div class="filter-bar">
+                <select id="incFiltroPrioridad">
+                  <option value="">Toda prioridad</option>
+                  <option>CRITICA</option>
+                  <option>ALTA</option>
+                  <option>MEDIA</option>
+                  <option>BAJA</option>
+                </select>
+                <select id="incFiltroEstado">
+                  <option value="">Todo estado</option>
+                  <option>REPORTADA</option>
+                  <option>CLASIFICADA</option>
+                  <option>ASIGNADA</option>
+                  <option>EN_ATENCION</option>
+                  <option>RESUELTA</option>
+                  <option>ESCALADA</option>
+                </select>
+                <input type="text" id="incFiltroMunicipio" placeholder="Buscar municipio…" />
+              </div>
+            </div>
+            <div class="card__body" style="padding:0">
+              <table class="table" id="tblIncCentral">
+                <thead><tr>
+                  <th>Hora</th><th>Municipio</th><th>Casilla</th>
+                  <th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Reporte</th><th></th>
+                </tr></thead>
+                <tbody>
+                  <tr><td colspan="8" class="empty-state">Cargando incidencias…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="card" style="display:flex;flex-direction:column;min-height:520px">
+            <div class="card__header">
+              <h2>Detalle de incidencia</h2>
+              <a class="card__header-action" href="#" id="incVerMapa" hidden>Ver en mapa</a>
+            </div>
+            <div class="card__body" id="incDetalle" style="overflow-y:auto">
+              <div class="empty-state">Selecciona una incidencia para ver su detalle completo (texto, reportante, sugerencia del clasificador y casilla).</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: CADENA DE CUSTODIA =========== -->
+      <section data-view="cadena" hidden>
+        <div class="central-grid" style="grid-template-columns: 1fr 420px">
+          <div class="card">
+            <div class="card__header">
+              <h2>Paquetes electorales</h2>
+              <div class="filter-bar">
+                <select id="pkgFiltroEstado">
+                  <option value="">Todo estado</option>
+                  <option value="PENDIENTE">Pendiente</option>
+                  <option value="EN_TRASLADO">En traslado</option>
+                  <option value="RECIBIDO">Recibido</option>
+                </select>
+              </div>
+            </div>
+            <div class="card__body" style="padding:0">
+              <table class="table" id="tblPaquetes">
+                <thead><tr>
+                  <th>Folio</th><th>Casilla</th><th>Municipio</th>
+                  <th>Estado</th><th>Último evento</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td colspan="5" class="empty-state">Cargando paquetes…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="card" style="display:flex;flex-direction:column;min-height:520px">
+            <div class="card__header">
+              <h2>Detalle del paquete</h2>
+            </div>
+            <div class="card__body" id="pkgDetalle" style="overflow-y:auto">
+              <div class="empty-state">Selecciona un paquete para ver su cadena de custodia completa.</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: ADMIN — CASILLAS =========== -->
+      <section data-view="casillas-admin" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Cat&aacute;logo de casillas</h2>
+            <div class="filter-bar">
+              <input type="text" id="adminCasBuscar" placeholder="Secc, ubicaci&oacute;n, colonia…" />
+              <select id="adminCasMunicipio"><option value="">Todos los municipios</option></select>
+              <select id="adminCasFase">
+                <option value="">Toda fase</option>
+                <option value="PREPARACION">Preparaci&oacute;n</option>
+                <option value="INSTALADA">Instalada</option>
+                <option value="VOTACION">En votaci&oacute;n</option>
+                <option value="CIERRE">Cierre</option>
+                <option value="ESCRUTINIO">Escrutinio</option>
+                <option value="INTEGRACION">Integraci&oacute;n</option>
+                <option value="TRASLADO">Traslado</option>
+                <option value="RECIBIDA">Recibida</option>
+              </select>
+              <button class="btn-secondary" id="btnImportarCSV" type="button"><svg><use href="#i-upload"/></svg>Importar CSV</button>
+              <button class="btn-primary" id="btnNuevaCasilla"><svg><use href="#i-plus"/></svg>Nueva casilla</button>
+            </div>
+          </div>
+          <div class="bulk-bar" id="bulkBarCas" hidden>
+            <span class="bulk-bar__count"><span id="bulkBarCasN">0</span> casillas seleccionadas</span>
+            <button type="button" id="btnBulkEditCas"><svg><use href="#i-edit"/></svg>Editar en lote</button>
+            <button type="button" id="btnBulkDelCas" class="is-danger"><svg><use href="#i-trash"/></svg>Eliminar</button>
+            <button type="button" id="btnBulkClearCas"><svg><use href="#i-x"/></svg>Cancelar selecci&oacute;n</button>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblCasillasAdmin">
+              <thead><tr>
+                <th class="col-check"><input type="checkbox" class="head-check" id="chkAllCas" aria-label="Seleccionar todas" /></th>
+                <th>Secc</th><th>Tipo</th><th>Municipio</th><th>Distrito</th>
+                <th>Ubicaci&oacute;n</th><th>Fase</th><th>CAEL asignado</th><th></th>
+              </tr></thead>
+              <tbody><tr><td colspan="9" class="empty-state">Cargando casillas…</td></tr></tbody>
+            </table>
+            <div style="padding:10px 18px;font-size:.74rem;color:var(--text-3);border-top:1px solid var(--brd)" id="adminCasPager">&mdash;</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: ADMIN — USUARIOS =========== -->
+      <section data-view="usuarios-admin" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Usuarios</h2>
+            <div class="filter-bar">
+              <input type="text" id="adminUsrBuscar" placeholder="Folio o nombre…" />
+              <select id="adminUsrRol">
+                <option value="">Todos los roles</option>
+                <option value="CAEL">CAEL</option>
+                <option value="SEL">SEL</option>
+                <option value="CENTRAL">Central</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+              <select id="adminUsrActivo">
+                <option value="">Activos e inactivos</option>
+                <option value="true">Solo activos</option>
+                <option value="false">Solo inactivos</option>
+              </select>
+              <button class="btn-primary" id="btnNuevoUsuario"><svg><use href="#i-plus"/></svg>Nuevo usuario</button>
+            </div>
+          </div>
+          <div class="bulk-bar" id="bulkBarUsr" hidden>
+            <span class="bulk-bar__count"><span id="bulkBarUsrN">0</span> usuarios seleccionados</span>
+            <button type="button" id="btnBulkEditUsr"><svg><use href="#i-edit"/></svg>Editar en lote</button>
+            <button type="button" id="btnBulkActUsr" class="is-ok"><svg><use href="#i-reload"/></svg>Activar</button>
+            <button type="button" id="btnBulkDelUsr" class="is-danger"><svg><use href="#i-trash"/></svg>Desactivar</button>
+            <button type="button" id="btnBulkClearUsr"><svg><use href="#i-x"/></svg>Cancelar selecci&oacute;n</button>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblUsuariosAdmin">
+              <thead><tr>
+                <th class="col-check"><input type="checkbox" class="head-check" id="chkAllUsr" aria-label="Seleccionar todos" /></th>
+                <th>Folio</th><th>Nombre</th><th>Rol</th><th>Zona</th>
+                <th>Tel&eacute;fono</th><th>Casillas</th><th>Estado</th><th></th>
+              </tr></thead>
+              <tbody><tr><td colspan="9" class="empty-state">Cargando usuarios…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: ALERTAS OPERATIVAS =========== -->
+      <section data-view="alertas" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Alertas operativas · casillas sin actividad reciente</h2>
+            <div class="filter-bar">
+              <label style="font-size:.74rem;color:var(--text-3);align-self:center">Umbral:</label>
+              <select id="alertasUmbral" title="Casillas sin cambio de fase ni incidencia desde hace al menos este lapso">
+                <option value="1">+ 1 hora</option>
+                <option value="2" selected>+ 2 horas</option>
+                <option value="4">+ 4 horas</option>
+                <option value="8">+ 8 horas</option>
+              </select>
+              <select id="alertasSeveridad">
+                <option value="">Todas las severidades</option>
+                <option value="CRITICA">Crítica (&gt; 6h)</option>
+                <option value="ALTA">Alta (&gt; 3h)</option>
+                <option value="MEDIA">Media (&gt; umbral)</option>
+              </select>
+            </div>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblAlertas">
+              <thead><tr>
+                <th>Sección</th><th>Municipio</th><th>Fase actual</th>
+                <th>Sin actividad</th><th>Severidad</th><th>CAEL responsable</th><th></th>
+              </tr></thead>
+              <tbody><tr><td colspan="7" class="empty-state">Cargando alertas…</td></tr></tbody>
+            </table>
+          </div>
+          <div style="padding:10px 18px;font-size:.74rem;color:var(--text-3);border-top:1px solid var(--brd)">
+            Casillas que llevan más del umbral seleccionado sin avanzar de fase ni reportar incidencia.
+            Se excluyen las que ya entregaron paquete y las que aún no inician jornada.
+          </div>
+        </div>
+      </section>
+
+      <!-- =========== VISTA: REPORTES SEL =========== -->
+      <section data-view="reportes" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Reportes de lapso enviados por SEL</h2>
+            <span style="font-size:.78rem;color:var(--text-3)">Inspecciones por lapso, capturadas con <strong>form-sel</strong>.</span>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblReportesSEL">
+              <thead><tr>
+                <th>Hora</th><th>Municipio</th><th>Casilla</th><th>Reporte</th>
+              </tr></thead>
+              <tbody>
+                <tr><td colspan="4" class="empty-state">Cargando reportes…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====== Bottom nav (sólo visible en móvil/tablet) ====== -->
+  <nav class="shell__bnav" aria-label="Navegación inferior">
+    <ul class="shell__bnav-list">
+      <li class="shell__bnav-item"><a href="#mapa"        data-view="mapa"        class="is-active"><svg><use href="#i-grid"/></svg><span>Mapa</span></a></li>
+      <li class="shell__bnav-item"><a href="#incidencias" data-view="incidencias"><svg><use href="#i-alert"/></svg><span>Incidencias</span></a></li>
+      <li class="shell__bnav-item"><a href="#cadena"      data-view="cadena"><svg><use href="#i-box"/></svg><span>Cadena</span></a></li>
+      <li class="shell__bnav-item"><a href="#reportes"    data-view="reportes"><svg><use href="#i-list"/></svg><span>Reportes</span></a></li>
+      <li class="shell__bnav-item"><button type="button" data-bnav-more><svg><use href="#i-more"/></svg><span>Más</span></button></li>
+    </ul>
+  </nav>
+
+  <!-- ====== Sheet "Más" del bottom nav ====== -->
+  <div class="shell__sheet-bg" id="bnavSheet" role="dialog" aria-modal="true" aria-label="Más opciones">
+    <div class="shell__sheet">
+      <div class="shell__sheet-handle" data-bnav-close></div>
+
+      <div class="shell__sheet-title">Acciones</div>
+      <ul class="shell__sheet-list">
+        <li><a href="#" class="js-export-csv"><svg><use href="#i-download"/></svg>Exportar reporte CSV</a></li>
+        <li>
+          <a href="#" class="js-sonido-toggle" title="Reproducir un beep al recibir una incidencia CRÍTICA">
+            <svg><use href="#i-alert"/></svg>
+            <span>Alerta sonora: <strong class="js-sonido-label">Off</strong></span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Admin (mismas reglas que sidebar) -->
+      <div class="shell__sheet-title js-admin-only" hidden>Administración</div>
+      <ul class="shell__sheet-list js-admin-only" hidden>
+        <li><a href="#casillas-admin" data-view="casillas-admin"><svg><use href="#i-pin"/></svg>Casillas</a></li>
+        <li><a href="#usuarios-admin" data-view="usuarios-admin"><svg><use href="#i-users"/></svg>Usuarios</a></li>
+      </ul>
+
+      <div class="shell__sheet-title js-admin-only" hidden>Funciones demo</div>
+      <ul class="shell__sheet-list js-admin-only" hidden>
+        <li>
+          <a href="#" class="js-demo-toggle">
+            <svg><use href="#i-grid"/></svg>
+            <span class="js-demo-toggle-label">Cargar datos demo</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="js-reiniciar-cael">
+            <svg><use href="#i-reload"/></svg>
+            <span>Reiniciar jornada del CAEL</span>
+          </a>
+        </li>
+        <li style="padding:6px 12px">
+          <span class="js-demo-status" style="font-size:.74rem;color:var(--text-3)">Verificando estado…</span>
+        </li>
+      </ul>
+
+      <div class="shell__sheet-title">Sesión</div>
+      <div class="shell__sheet-userrow">
+        <div class="shell__user-avatar" id="sheetInitials">—</div>
+        <div class="shell__user-info">
+          <strong id="sheetName">Cargando…</strong>
+          <span id="sheetZona">Supervisión Central</span>
+        </div>
+        <button class="shell__user-logout" id="logoutBtnMobile" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg><use href="#i-out"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL GENÉRICO PARA ALTAS/EDICIONES ═══ -->
+<div class="modal-bg" id="modalBg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal__hd">
+      <h3 id="modalTitle">&mdash;</h3>
+      <button class="modal__close" id="modalClose" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </header>
+    <form class="modal__body" id="modalForm" autocomplete="off">
+      <div id="modalFields"></div>
+      <div class="modal__err" id="modalErr" hidden></div>
+      <div class="modal__ft">
+        <button type="button" class="btn-secondary" id="modalCancel">Cancelar</button>
+        <button type="submit" class="btn-primary" id="modalSave">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== Modal Ayuda ====== -->
+<div class="help-modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Ayuda" hidden>
+  <div class="help-modal__card">
+    <div class="help-modal__hd">
+      <div>
+        <div class="help-modal__eyebrow">Gu&iacute;a r&aacute;pida</div>
+        <h2>&iquest;C&oacute;mo funciona el panel Central?</h2>
+      </div>
+      <button class="help-modal__close" id="helpCloseBtn" type="button" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="help-modal__body">
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-map"/></svg></div>
+        <div>
+          <h3>Mapa operativo</h3>
+          <p>Las 7,441 casillas reales del IEEPCNL. Por defecto se filtran al &Aacute;rea Metropolitana de Monterrey (AMM, 15 municipios). Los marcadores se agrupan por densidad. Toca un pin para ver detalle de secci&oacute;n, tipo, ubicaci&oacute;n y fase actual.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-list"/></svg></div>
+        <div>
+          <h3>Filtros del mapa</h3>
+          <p>Cuatro controles que se aplican en vivo: <strong>Municipio</strong> (los 51 de Nuevo Le&oacute;n o el AMM como conjunto), <strong>Fase operativa</strong> (preparaci&oacute;n, votaci&oacute;n, escrutinio, etc.), <strong>Categor&iacute;a de incidencia</strong> (violencia, robo, propaganda, etc. para aislar focos por tipo) y <strong>B&uacute;squeda por secci&oacute;n</strong> para localizar al instante una casilla espec&iacute;fica por su n&uacute;mero. La leyenda de colores debajo de los filtros indica qu&eacute; significa cada pin seg&uacute;n la fase.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-flame"/></svg></div>
+        <div>
+          <h3>Mapa de calor</h3>
+          <p>Bot&oacute;n a la derecha de la barra de filtros. Al activarlo el mapa cambia de mostrar pines individuales a un heatmap con las zonas donde se concentran las incidencias, &uacute;til para identificar focos calientes a simple vista. El bot&oacute;n se queda en granate s&oacute;lido mientras est&aacute; activo; t&oacute;calo otra vez para volver a la vista de casillas por fase.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic err"><svg><use href="#i-alert"/></svg></div>
+        <div>
+          <h3>Incidencias</h3>
+          <p>Tabla con las 500 incidencias m&aacute;s recientes ya clasificadas autom&aacute;ticamente. Filtra por prioridad (CR&Iacute;TICA, ALTA, MEDIA, BAJA), estado o municipio. "Atender" cambia el estado a EN_ATENCI&Oacute;N para coordinar respuesta.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-shield"/></svg></div>
+        <div>
+          <h3>Cadena de custodia</h3>
+          <p>Lista de paquetes electorales en tr&aacute;nsito o entregados. Click en cualquier paquete despliega el timeline completo: integraci&oacute;n &rarr; salida &rarr; en ruta &rarr; recepci&oacute;n &rarr; entrega final, con hora, responsable y ubicaci&oacute;n de cada evento.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-file"/></svg></div>
+        <div>
+          <h3>Reportes SEL</h3>
+          <p>Reportes operativos de lapso enviados por los Supervisores Electorales Locales. Insumo cualitativo para complementar las incidencias autom&aacute;ticas.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-bell"/></svg></div>
+        <div>
+          <h3>Feed en vivo (panel derecho)</h3>
+          <p>WebSocket en tiempo real: cada incidencia nueva entra al feed con su prioridad. Las CR&Iacute;TICAS disparan toast rojo y un pin pulsante en el mapa. Puedes pausar/reanudar el feed para enfocarte en el an&aacute;lisis.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-download"/></svg></div>
+        <div>
+          <h3>Exportar CSV</h3>
+          <p>Descarga las incidencias con su categor&iacute;a, prioridad, casilla, municipio y timestamp para reportes oficiales o an&aacute;lisis posterior.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic err"><svg><use href="#i-clock"/></svg></div>
+        <div>
+          <h3>Alertas operativas</h3>
+          <p>Vista dedicada a casillas estancadas: las que llevan m&aacute;s tiempo del esperado sin avanzar de fase ni reportar incidencia. Filtros por umbral (1, 2, 4 u 8 horas) y por severidad (CR&Iacute;TICA &gt; 6 h, ALTA &gt; 3 h, MEDIA &gt; umbral). Se excluyen las casillas ya entregadas y las que a&uacute;n no inician jornada. El KPI "Retrasos / inactividad" arriba a la derecha es un acceso directo a esta vista.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-bell"/></svg></div>
+        <div>
+          <h3>Alerta sonora</h3>
+          <p>Toggle en la barra lateral, secci&oacute;n "Acciones". Cuando est&aacute; activo, reproduce un beep al recibir una incidencia CR&Iacute;TICA. &Uacute;til cuando el operador no est&aacute; mirando la pantalla continuamente; la preferencia se guarda en el navegador.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-pin"/></svg></div>
+        <div>
+          <h3>Casillas (solo ADMIN)</h3>
+          <p>CRUD completo del cat&aacute;logo: alta de casillas nuevas (con c&aacute;lculo autom&aacute;tico de coordenadas si no se aportan), edici&oacute;n de domicilio, ubicaci&oacute;n y CAEL asignado, y baja con confirmaci&oacute;n (elimina en cascada las incidencias y paquetes asociados). Filtros por municipio, fase y b&uacute;squeda libre de texto.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-users"/></svg></div>
+        <div>
+          <h3>Usuarios (solo ADMIN)</h3>
+          <p>Gesti&oacute;n de las 149 cuentas del sistema. Alta de nuevos CAEL, SEL, Central o Admin con folio, nombre, zona, tel&eacute;fono y contrase&ntilde;a inicial. Edici&oacute;n para reasignar zona o cambiar contrase&ntilde;a. Baja l&oacute;gica (se marca inactivo, no se borra del hist&oacute;rico). El propio Admin no puede eliminarse a s&iacute; mismo.</p>
+        </div>
+      </div>
+
+      <div class="help-modal__section">
+        <div class="help-modal__ic"><svg><use href="#i-grid"/></svg></div>
+        <div>
+          <h3>Funciones demo (solo ADMIN)</h3>
+          <p><strong>Cargar / vaciar datos demo</strong>: alterna entre BD operativa en cero (para mostrar el sistema antes de la jornada) y BD con 70 incidencias y 30 paquetes precargados. <strong>Reiniciar jornada del CAEL</strong>: pone todas las casillas del CAEL demo en fase Preparaci&oacute;n para mostrar el flujo completo desde el primer paso. Las 7,441 casillas y 149 usuarios <strong>nunca</strong> se tocan.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet + cluster + heatmap + Chart.js (CDN open source) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script src="js/api.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/central.js" defer></script>
+<script>
+  // Modal de ayuda — apertura/cierre con bloqueo de scroll iOS-safe.
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.getElementById('helpModal');
+    let _savedY = 0;
+    const lock = () => {
+      _savedY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${_savedY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    };
+    const unlock = () => {
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, _savedY);
+    };
+    const open  = () => { if (m) { m.hidden = false; lock(); } };
+    const close = () => { if (m && !m.hidden) { m.hidden = true; unlock(); } };
+    const btn = document.getElementById('helpBtn');
+    const x   = document.getElementById('helpCloseBtn');
+    if (btn) btn.addEventListener('click', open);
+    if (x)   x.addEventListener('click', close);
+    if (m) m.addEventListener('click', (e) => { if (e.target === m) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  });
+</script>
+</body>
+</html>

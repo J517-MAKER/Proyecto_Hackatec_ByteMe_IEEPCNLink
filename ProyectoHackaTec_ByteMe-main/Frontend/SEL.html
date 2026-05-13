@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEEPCNLink — Supervisión Electoral Local</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8B3A62" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ICONOS REUTILIZADOS -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid"  viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-list"  viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-box"   viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></symbol>
+  <symbol id="i-file"  viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-out"   viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-add"   viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-pin"   viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-more"  viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="12" r="1.6"/></symbol>
+  <symbol id="i-user"  viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-help"  viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-x"     viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></symbol>
+</svg>
+
+<div class="shell">
+
+  <!-- ====== Sidebar ====== -->
+  <nav class="shell__nav" aria-label="Navegación principal">
+    <div class="shell__brand">
+      <div class="shell__brand-mark"><svg><use href="#i-pin"/></svg></div>
+      <div class="shell__brand-text">
+        <strong>IEEPCNLink</strong>
+        <span>Panel SEL · v1.0</span>
+      </div>
+    </div>
+
+    <div class="shell__nav-section">Operación</div>
+    <ul class="shell__nav-list">
+      <li class="shell__nav-item"><a href="#resumen"      class="is-active" data-view="resumen"><svg><use href="#i-grid"/></svg>Resumen de zona</a></li>
+      <li class="shell__nav-item"><a href="#casillas"     data-view="casillas"><svg><use href="#i-list"/></svg>Casillas asignadas</a></li>
+      <li class="shell__nav-item"><a href="#incidencias"  data-view="incidencias"><svg><use href="#i-alert"/></svg>Incidencias</a></li>
+      <li class="shell__nav-item"><a href="#paquetes"     data-view="paquetes"><svg><use href="#i-box"/></svg>Cadena de custodia</a></li>
+      <li class="shell__nav-item"><a href="#apoyos"       data-view="apoyos"><svg><use href="#i-user"/></svg>Apoyos disponibles</a></li>
+    </ul>
+
+    <div class="shell__nav-section">Reportes</div>
+    <ul class="shell__nav-list">
+      <li class="shell__nav-item"><a href="form-sel.html"><svg><use href="#i-file"/></svg>Reporte de lapso</a></li>
+    </ul>
+
+    <div class="shell__user">
+      <div class="shell__user-avatar" id="userInitials">—</div>
+      <div class="shell__user-info">
+        <strong id="userName">Cargando…</strong>
+        <span id="userZona">—</span>
+      </div>
+      <button class="shell__user-logout" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <svg><use href="#i-out"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====== Main ====== -->
+  <div class="shell__main">
+
+    <header class="shell__topbar">
+      <h1 id="viewTitle">Resumen de zona</h1>
+      <div class="shell__topbar-meta">
+        <span class="dot"></span>
+        <span>Conectado · <span id="ts">--:--</span></span>
+        <button class="topbar-help" id="helpBtn" type="button" title="Ayuda" aria-label="Ayuda">
+          <svg><use href="#i-help"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell__content">
+
+      <!-- === RESUMEN === -->
+      <section data-view="resumen">
+        <div class="kpi-grid" id="kpiGrid">
+          <!-- Inyectado por sel.js -->
+        </div>
+
+        <div class="card" style="margin-top:24px">
+          <div class="card__header">
+            <h2>Incidencias asignadas — últimas 24 h</h2>
+            <a class="card__header-action" href="#incidencias" data-view="incidencias">Ver todas →</a>
+          </div>
+          <div class="card__body" id="resumenIncidencias">
+            <div class="empty-state"><strong>Sin datos aún</strong>Cargando información…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === CASILLAS === -->
+      <section data-view="casillas" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Casillas asignadas a la zona</h2>
+            <div class="filter-bar">
+              <select id="filtroFase">
+                <option value="">Todas las fases</option>
+                <option>PREPARACION</option>
+                <option>INSTALADA</option>
+                <option>VOTACION</option>
+                <option>CIERRE</option>
+                <option>ESCRUTINIO</option>
+                <option>INTEGRACION</option>
+                <option>TRASLADO</option>
+                <option>RECIBIDA</option>
+              </select>
+              <input type="text" id="qCasillas" placeholder="Buscar sección, domicilio o ubicación…" />
+            </div>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblCasillas">
+              <thead><tr>
+                <th>Sección</th><th>Tipo</th><th>Municipio</th>
+                <th>Ubicación</th><th>Fase actual</th>
+              </tr></thead>
+              <tbody>
+                <tr><td colspan="5" class="empty-state">Cargando casillas…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- === INCIDENCIAS === -->
+      <section data-view="incidencias" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Incidencias asignadas y pendientes</h2>
+            <div class="filter-bar">
+              <select id="filtroPrioridad">
+                <option value="">Toda prioridad</option>
+                <option>CRITICA</option>
+                <option>ALTA</option>
+                <option>MEDIA</option>
+                <option>BAJA</option>
+              </select>
+              <select id="filtroEstado">
+                <option value="">Todo estado</option>
+                <option>REPORTADA</option>
+                <option>CLASIFICADA</option>
+                <option>ASIGNADA</option>
+                <option>EN_ATENCION</option>
+                <option>RESUELTA</option>
+                <option>ESCALADA</option>
+              </select>
+            </div>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblIncidencias">
+              <thead><tr>
+                <th>Hora</th><th>Casilla</th><th>Categoría</th>
+                <th>Prioridad</th><th>Estado</th><th>Reporte</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr><td colspan="7" class="empty-state">Cargando incidencias…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- === PAQUETES === -->
+      <section data-view="paquetes" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Cadena de custodia de paquetes</h2>
+            <div class="filter-bar">
+              <select id="selPkgEstado">
+                <option value="">Todo estado</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="EN_TRASLADO">En traslado</option>
+                <option value="RECIBIDO">Recibido</option>
+              </select>
+            </div>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblPaquetesSEL">
+              <thead><tr>
+                <th>Folio</th><th>Casilla</th><th>Municipio</th>
+                <th>Estado</th><th>Eventos</th><th>&Uacute;ltimo movimiento</th><th></th>
+              </tr></thead>
+              <tbody><tr><td colspan="7" class="empty-state">Cargando paquetes&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="selPkgDetalleCard" hidden style="margin-top:18px">
+          <div class="card__header">
+            <h2 id="selPkgDetalleTitle">Detalle del paquete</h2>
+            <a href="#" class="card__header-action" id="selPkgCerrar">Cerrar</a>
+          </div>
+          <div class="card__body" id="selPkgDetalleBody"></div>
+        </div>
+      </section>
+
+      <!-- === APOYOS DISPONIBLES === -->
+      <section data-view="apoyos" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>CAEL disponibles para apoyo</h2>
+            <div class="filter-bar">
+              <input type="text" id="apoyoQMuni" placeholder="Filtrar por municipio…" />
+            </div>
+          </div>
+          <div class="card__body" style="padding:0">
+            <table class="table" id="tblApoyos">
+              <thead><tr>
+                <th>Folio</th><th>Nombre</th><th>Zona ARE</th><th>Distrito</th>
+                <th>Teléfono</th><th>Municipios cubiertos</th><th>Disponible desde</th>
+              </tr></thead>
+              <tbody><tr><td colspan="7" class="empty-state">Cargando apoyos…</td></tr></tbody>
+            </table>
+          </div>
+          <div style="padding:10px 18px;font-size:.74rem;color:var(--text-3);border-top:1px solid var(--brd)">
+            Los CAEL marcan su propia bandera <em>"disponible para apoyo"</em> desde su perfil. La lista
+            se filtra automáticamente al distrito del SEL autenticado. Llamar al teléfono directo para coordinar reasignación.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====== Bottom nav (sólo visible en móvil/tablet) ====== -->
+  <nav class="shell__bnav" aria-label="Navegación inferior">
+    <ul class="shell__bnav-list">
+      <li class="shell__bnav-item"><a href="#resumen"     data-view="resumen"     class="is-active"><svg><use href="#i-grid"/></svg><span>Resumen</span></a></li>
+      <li class="shell__bnav-item"><a href="#casillas"    data-view="casillas"><svg><use href="#i-list"/></svg><span>Casillas</span></a></li>
+      <li class="shell__bnav-item"><a href="#incidencias" data-view="incidencias"><svg><use href="#i-alert"/></svg><span>Incidencias</span></a></li>
+      <li class="shell__bnav-item"><a href="#paquetes"    data-view="paquetes"><svg><use href="#i-box"/></svg><span>Paquetes</span></a></li>
+      <li class="shell__bnav-item"><button type="button" data-bnav-more><svg><use href="#i-more"/></svg><span>Más</span></button></li>
+    </ul>
+  </nav>
+
+  <!-- ====== Sheet Ayuda ====== -->
+  <div class="help-modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Ayuda" hidden>
+    <div class="help-modal__card">
+      <div class="help-modal__hd">
+        <div>
+          <div class="help-modal__eyebrow">Gu&iacute;a r&aacute;pida</div>
+          <h2>&iquest;C&oacute;mo funciona el panel SEL?</h2>
+        </div>
+        <button class="help-modal__close" id="helpCloseBtn" type="button" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="help-modal__body">
+        <div class="help-modal__section">
+          <div class="help-modal__ic"><svg><use href="#i-grid"/></svg></div>
+          <div>
+            <h3>Resumen de zona</h3>
+            <p>Indicadores clave de tu Zona de Responsabilidad (ZORE): casillas por fase, incidencias por prioridad y &uacute;ltimas incidencias asignadas. Punto de partida para evaluar el estado operativo.</p>
+          </div>
+        </div>
+        <div class="help-modal__section">
+          <div class="help-modal__ic"><svg><use href="#i-list"/></svg></div>
+          <div>
+            <h3>Casillas asignadas</h3>
+            <p>Tabla con todas las casillas de tu zona. Filtra por fase (instalada, votaci&oacute;n, escrutinio, etc.) o busca por secci&oacute;n, domicilio o ubicaci&oacute;n. La columna "Fase actual" se actualiza en vivo conforme los CAEL avanzan.</p>
+          </div>
+        </div>
+        <div class="help-modal__section">
+          <div class="help-modal__ic err"><svg><use href="#i-alert"/></svg></div>
+          <div>
+            <h3>Incidencias</h3>
+            <p>Reportes que llegan desde los CAEL ya clasificados autom&aacute;ticamente. Filtra por prioridad (CR&Iacute;TICA, ALTA, MEDIA, BAJA) y estado. Toca "Atender" para marcar una incidencia como EN_ATENCI&Oacute;N y registrar que te est&aacute;s haciendo cargo.</p>
+          </div>
+        </div>
+        <div class="help-modal__section">
+          <div class="help-modal__ic"><svg><use href="#i-box"/></svg></div>
+          <div>
+            <h3>Cadena de custodia</h3>
+            <p>Paquetes electorales de tu zona con su trayecto: integraci&oacute;n &rarr; salida &rarr; en ruta &rarr; recepci&oacute;n &rarr; entrega final. Cada evento tiene hora, responsable y ubicaci&oacute;n para auditor&iacute;a.</p>
+          </div>
+        </div>
+        <div class="help-modal__section">
+          <div class="help-modal__ic"><svg><use href="#i-user"/></svg></div>
+          <div>
+            <h3>Apoyos disponibles</h3>
+            <p>Personal de apoyo (DAT, CRyT, brigadistas) que puedes movilizar ante incidencias. &Uacute;til para escalamiento o reposici&oacute;n de funcionariado.</p>
+          </div>
+        </div>
+        <div class="help-modal__section">
+          <div class="help-modal__ic"><svg><use href="#i-file"/></svg></div>
+          <div>
+            <h3>Reporte de lapso</h3>
+            <p>Captura un reporte cualitativo del periodo operativo (incidencias, observaciones, evidencias). Se env&iacute;a al panel Central como insumo de seguimiento.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Sheet "Más" del bottom nav ====== -->
+  <div class="shell__sheet-bg" id="bnavSheet" role="dialog" aria-modal="true" aria-label="Más opciones">
+    <div class="shell__sheet">
+      <div class="shell__sheet-handle" data-bnav-close></div>
+      <div class="shell__sheet-title">Reportes</div>
+      <ul class="shell__sheet-list">
+        <li><a href="form-sel.html"><svg><use href="#i-file"/></svg>Reporte de lapso</a></li>
+      </ul>
+      <div class="shell__sheet-title">Sesión</div>
+      <div class="shell__sheet-userrow">
+        <div class="shell__user-avatar" id="sheetInitials">—</div>
+        <div class="shell__user-info">
+          <strong id="sheetName">Cargando…</strong>
+          <span id="sheetZona">—</span>
+        </div>
+        <button class="shell__user-logout" id="logoutBtnMobile" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg><use href="#i-out"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/sel.js" defer></script>
+<script>
+  // Apertura/cierre del modal de ayuda. Bloqueo de scroll iOS-safe vía
+  // position:fixed en body (overflow:hidden no funciona en Safari móvil).
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.getElementById('helpModal');
+    let _savedY = 0;
+    const lock = () => {
+      _savedY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${_savedY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    };
+    const unlock = () => {
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, _savedY);
+    };
+    const open  = () => { if (m) { m.hidden = false; lock(); } };
+    const close = () => { if (m && !m.hidden) { m.hidden = true; unlock(); } };
+    const btn = document.getElementById('helpBtn');
+    const x   = document.getElementById('helpCloseBtn');
+    if (btn) btn.addEventListener('click', open);
+    if (x)   x.addEventListener('click', close);
+    if (m) m.addEventListener('click', (e) => { if (e.target === m) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  });
+</script>
+</body>
+</html>
